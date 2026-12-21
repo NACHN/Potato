@@ -39,7 +39,7 @@ for Length Extrapolation, Associative Recall, and Latent Thinking}
 \textbf{Yuntao Dai (NACHN)}\\
 \small Independent Researcher\\
 \small \texttt{daiyuntao123@163.com}\\[0.3em]
-\small Code \& Checkpoints: \texttt{https://github.com/NACHN/Potato} \quad (License: MIT-NC)
+\small Code \& Checkpoints: \texttt{https://github.com/NACHN/Potato} \quad (License: MITNC-1.0)
 }
 
 \date{December 2026}
@@ -59,7 +59,7 @@ Trained and evaluated entirely on a single consumer 8\,GB NVIDIA RTX 4060 GPU ac
     \item \textbf{Zero-CoT Latent Thinking Wavefront:} On controlled natural-language iGSM math word problems trained only on shallow depth $\text{op}\in[1..5]$ with zero CoT tokens, fixed 6-layer Llama-TF, SWA-TF, and GLA all collapse at $\text{op}=7$ ($20.3\%\text{--}27.1\%$), whereas autonomous Potato unlocks deeper reasoning monotonically by increasing test-time steps $T=6\to 8\to 12\to 20$ (\textbf{$57.0\%$} at $\text{op}=7$, \textbf{$41.7\%$} at $\text{op}=9$).
     \item \textbf{Real GPU Efficiency \& Cross-Domain Generality:} On RTX 4060 at $B=32, N=8192$, Potato ($T=4$) decodes \textbf{$2.9\times$ faster} with \textbf{$30.5\times$ less VRAM} ($103\text{ MB}$ vs.\ $3{,}147\text{ MB}$) than KV-cache Transformers and remains flat at $N=16{,}384$ where Transformers OOM; Potato-35M streams live chat at $94.1\text{ tok/s}$ in $85\text{ MB}$ VRAM. Beyond language, Potato extrapolates on $A_5/S_5$ group composition ($97.0\%/97.3\%$ at $4\times$ length), global state reversals ($99.8\%/95.4\%/82.9\%$), and 2D visual mazes ($9\times 9\to 17\times 17$: $89.5\%$ peak vs.\ 2D-ViT $0.0\%$).
 \end{itemize}
-We release all code, training scripts, and checkpoints openly under the MIT-NC license alongside a candid ledger of current training-speed bottlenecks to invite community Triton/CUDA kernels, sparse MoE dynamical cores, and larger-scale verification.
+We release all code, training scripts, and checkpoints openly under the MIT + NO CLAUDE license (MITNC-1.0) alongside a candid ledger of current training-speed bottlenecks to invite community Triton/CUDA kernels, sparse MoE dynamical cores, and larger-scale verification.
 \end{abstract}
 
 % ===========================================================================
@@ -407,7 +407,7 @@ Because our goal is open scientific progress rather than hiding trade-offs, we e
 \section{Conclusion}
 % ===========================================================================
 
-By reinterpreting token interaction through the lens of a many-body Particle-Field dynamical system, \textbf{Potato} unifies $O(1)$ constant-memory decoding, $8\times$ zero-shot length extrapolation, high-density associative recall, and zero-CoT latent thinking depth extrapolation inside a single architecture. Even on a single 8\,GB consumer RTX 4060, Potato demonstrates consistent advantages over equal-parameter Transformers, Sliding-Window Transformers, and Gated Linear Attention across real-world English modeling (scaling smoothly to $1.08\text{B}$ tokens with $+101.2\%$ field reliance), MQAR, iGSM math reasoning, group algebra, and 2D spatial planning. We release the complete codebase, reproducible scripts, and pretrained checkpoints under MIT-NC so the broader community can write fused kernels, test sparse MoE dynamical cores, and push Potato to frontier scale.
+By reinterpreting token interaction through the lens of a many-body Particle-Field dynamical system, \textbf{Potato} unifies $O(1)$ constant-memory decoding, $8\times$ zero-shot length extrapolation, high-density associative recall, and zero-CoT latent thinking depth extrapolation inside a single architecture. Even on a single 8\,GB consumer RTX 4060, Potato demonstrates consistent advantages over equal-parameter Transformers, Sliding-Window Transformers, and Gated Linear Attention across real-world English modeling (scaling smoothly to $1.08\text{B}$ tokens with $+101.2\%$ field reliance), MQAR, iGSM math reasoning, group algebra, and 2D spatial planning. We release the complete codebase, reproducible scripts, and pretrained checkpoints under MITNC-1.0 so the broader community can write fused kernels, test sparse MoE dynamical cores, and push Potato to frontier scale.
 
 \section*{Acknowledgments}
 This project was conceived, implemented, debugged, and empirically validated through a close human--AI collaboration between the author and an AI research assistant (Gemini / Antigravity) running on a single consumer 8\,GB NVIDIA RTX 4060 GPU.

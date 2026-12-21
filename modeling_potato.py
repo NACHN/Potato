@@ -1,7 +1,7 @@
 """Potato: Particle-Field Dual-Track Language Model (Standalone Single-File Implementation).
 
 Paper: "On the Interaction of Tokens in a Dynamic Field"
-License: MIT Non-Commercial (MIT-NC)
+License: MIT + NO CLAUDE License (MITNC-1.0) / LicenseRef-MITNC-1.0
 
 This standalone module provides:
   1. `PotatoConfig`: configuration dataclass for PotatoLM (PFD-Net v2.0).

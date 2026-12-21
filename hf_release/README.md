@@ -1,6 +1,6 @@
 ---
 license: other
-license_name: mit-nc
+license_name: mitnc-1.0
 license_link: LICENSE
 language:
 - en
@@ -30,7 +30,7 @@ datasets:
 
 **Paper:** *On the Interaction of Tokens in a Dynamic Field*  
 **Code:** [github.com/NACHN/Potato](https://github.com/NACHN/Potato)  
-**License:** MIT Non-Commercial ([MIT-NC](LICENSE))
+**License:** MIT + NO CLAUDE License ([MITNC-1.0](LICENSE)) (`LicenseRef-MITNC-1.0`)
 
 **Potato-35M** is a `34.90M`-parameter (`26.51M` non-embedding) autoregressive language model built on a novel $O(1)$-decode-memory **Particle-Field Dual-Track** architecture (`PFD-Net v2.0`), trained end-to-end up to **`1.08B` tokens** on a **single 8GB NVIDIA RTX 4060 GPU**.
 

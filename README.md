@@ -1,7 +1,7 @@
 # 🥔 Potato: On the Interaction of Tokens in a Dynamic Field
 
 [![Paper](https://img.shields.io/badge/Paper-PDF-b31b1b.svg)](paper/main.pdf)
-[![License: MIT-NC](https://img.shields.io/badge/License-MIT--NC-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0%20(MIT%20%2B%20No%20Claude)-blue.svg)](LICENSE)
 [![Hardware](https://img.shields.io/badge/Trained%20on-1x%20RTX%204060%20(8GB)-76b900.svg)](#)
 
 > **Why is it called *Potato*?** Because its $O(1)$ constant-memory dynamic field architecture is so light at inference time (`85 MB VRAM` for a 35M LLM at `94 tok/s`, and `30.5x` less memory than a KV-Cache Transformer at 8k context) that **even a potato GPU can run it**.
@@ -161,4 +161,4 @@ If you build on Potato or find this work useful, please cite:
 
 ## License
 
-Released under the **MIT Non-Commercial License ([MIT-NC](LICENSE))** — free for all personal, academic, research, and open-source use.
+Released under the **MIT + NO CLAUDE License ([MITNC-1.0](LICENSE))** (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`) — permissive MIT terms for the open community, explicitly excluding Anthropic, PBC and its affiliates/models.
