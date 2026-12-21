@@ -1,0 +1,164 @@
+{
+  "swa_tf_15m": {
+    "name": "swa_tf_15m",
+    "total_params": 15735168,
+    "non_emb_params": 14162304,
+    "train_seconds": 148.69877010025084,
+    "bytes_per_token": {
+      "256": 32256768,
+      "1024": 32256768,
+      "4096": 32256768
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        5.049746340513229,
+        3.0943084192276,
+        2.679473230242729,
+        2.459556547999382,
+        2.307424080371857,
+        2.1991553220152853,
+        2.118436907529831,
+        2.0814400508999826
+      ],
+      "val_loss": [
+        3.446884055932363,
+        2.822016308705012,
+        2.5561044911543527,
+        2.379497150580088,
+        2.259616047143936,
+        2.1761389672756195,
+        2.1172076761722565,
+        2.086302950978279
+      ],
+      "val_ppl": [
+        31.402391609845033,
+        16.81071210827504,
+        12.885523747883894,
+        10.799470990615557,
+        9.579410418587011,
+        8.812216234465634,
+        8.307906702999766,
+        8.055080021581425
+      ]
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.086302950978279,
+        "ppl": 8.055080021581425
+      },
+      "512": {
+        "loss": 2.05320214231809,
+        "ppl": 7.792814898628121
+      },
+      "1024": {
+        "loss": 2.0768808076779046,
+        "ppl": 7.979540335044521
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to jump. She would swing high in the sky and feel the wind blowing her hair. One day, she went to the park and saw a big slide. She wanted to go up, up, down, up and down, but she did not go too far.\n\nSuddenly, the swing started to move by itself and it started to rain. Lily was so excited to get inside. But when she tried to go inside, she couldn't see anyone. She started jumping around and having so much fun.\n\nAfter a while,",
+      "One sunny day, a big dog named Max found a big fence in his yard. Max was very careful and he wanted to keep the rope. But his friends got angry and said, \"Stop! I'm not good at climbing the fence. I will not get wet.\" Max felt sad and didn't know what to do.\n\nThe next day, Max and his friends decided to play hide and seek. Max was very careful and would play with the ball. But Max was still very hungry and he felt very bad. His mom told him not to go to the park. She was very angry"
+    ]
+  },
+  "gla_15m": {
+    "name": "gla_15m",
+    "total_params": 15726512,
+    "non_emb_params": 14153648,
+    "train_seconds": 285.5913126002997,
+    "bytes_per_token": {
+      "256": 31846240,
+      "1024": 31846240,
+      "4096": 31846240
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.812078472971916,
+        2.9768942922353743,
+        2.6498598903417587,
+        2.465858160853386,
+        2.3293334835767747,
+        2.2291214197874067,
+        2.156531461775303,
+        2.1226456865668295
+      ],
+      "val_loss": [
+        3.2651259005069733,
+        2.7710661391417184,
+        2.5586215356985726,
+        2.4002285103003183,
+        2.290344536304474,
+        2.215938846270243,
+        2.1652853886286416,
+        2.1379761894543967
+      ],
+      "val_ppl": [
+        26.18340728756768,
+        15.975657207096255,
+        12.9179980376047,
+        11.025695577807092,
+        9.878340541879629,
+        9.170014305228303,
+        8.717089320062861,
+        8.482253771681947
+      ]
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.1379761894543967,
+        "ppl": 8.482253771681947
+      },
+      "512": {
+        "loss": 2.104180092612902,
+        "ppl": 8.200376703062588
+      },
+      "1024": {
+        "loss": 2.11870830754439,
+        "ppl": 8.320383167380673
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to jump. Every day, she would dance and play in the snow with her friends. One day, she saw a big puddle and wanted to swim in it. She swam around the park making a loud noise and saw the water getting higher and higher.\n\nSuddenly, the rain stopped and the wind started to blow into the cool water. Lily was scared, but she was happy too. The rain made the water go away and the water was free. The rain started to move and the rain stopped.\n\nLily was very happy and",
+      "One sunny day, a big dog named Max found a big fence in his yard. He was very excited to catch the dog. Spot wanted to be the fastest dog he had ever seen before.\n\nSpot said, \"Hi, cow. I am a dog. Can you please help me, Max?\" Max thought for a moment and said, \"Sure, let's go!\" They went to the park and found the dog. The dog was friendly and wagged its tail. Max was happy to help the dog.\n\nFinally, Max had a plan to help the dog. He took the"
+    ]
+  }
+}

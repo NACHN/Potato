@@ -1,0 +1,50 @@
+========================================================================
+MODEL: v14_a_wideZ_conv | Total=10.10M | FLOPs=0.93x | PPL@256=10.04
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to fly. One day, she decided to go on a big adventure with her friends. She hopped into her big tree and climbed up the big tree.
+
+Lily was so excited to see all of the plants and the squirrels. When she got there, she saw a little girl crying and asked her neighbor, "Can we play with your ball?" The girl said yes and they both ate the ball.
+
+When they got home, Lily's mom told her it was time to go home. She said, "I know you
+
+[Sample 2]
+One sunny day, a big dog named Max found a new toy. It was an attractive toy. Max wanted to play with it too. Max said, "Let's play with the toy."
+
+As the big dog, the big dog wanted to pet the dog. Max picked up the car and put it in the basket. But Spot did not want to share his toy car. He wanted to play with it, so he said, "No, Max, that's not your ball. It's mine."
+
+Spot tried to push the ball down, but he was not nice. He
+
+========================================================================
+MODEL: v14_b_engramZ_eqflops | Total=14.49M | FLOPs=0.95x | PPL@256=9.57
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to fly. Every day, she would look for bugs and butterflies in the sky. She would watch the birds in the forest and play with them. One day, Lily's friend, Timmy, came over to play. Timmy showed her the flowers to a big tree with a big green tree. 
+
+As they walked into the tree, they saw a lot of birds flying in the sky. Lily wanted to catch a pretty butterfly, but she didn't want to get scared. Her mom smiled and said, "Don't worry, Lily.
+
+[Sample 2]
+One sunny day, a big dog named Max found a big fence in the yard. Max was very curious and he wanted to see the fence. But his mom said, "Please, Max, do you want to play with my toys?" Max wanted to pet him, so he picked up his cars and put them in the fence.
+
+Max ran to the fence and looked around. He saw a man sitting on a bench and said, "Hi, my little ones! I want to play with you!" Max barked and wagged his tail. They played together all day and he felt happy.
+
+========================================================================
+MODEL: v14_c_engramZ_T4 | Total=15.86M | FLOPs=1.58x | PPL@256=8.91
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to fly. Every day, she would dance and sing and dance in the sky. She would sing and dance with her friends for hours.
+
+One day, Lily saw a man with a big red hat. The man showed her how to zoom a big truck. The man smiled and said, "That's great! I'm so proud of you." Lily smiled and said, "Thank you, little girl!"
+
+From that day on, Lily wanted to play with the red car too. She knew that if she ever had a
+
+[Sample 2]
+One sunny day, a big dog named Max found a big fence in his yard. Max loved to play with his toy cars and trucks. One day, Lily's mom asked Max to help her tie it up to the tree.
+
+Lily was very happy and picked up the tree. But then, her little sister came into the room and started to cry. Lily's mom saw that Max was broken and they started to fix it. She took the stick out of the tree and brought it back to Tom.
+
+"I am sorry, Lily. I did not mean to hurt you. You
+

@@ -1,0 +1,43 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Large binary datasets & training checkpoints (hosted on Hugging Face Hub)
+data/
+*.bin
+*.npy
+*.npz
+*.pt
+*.pth
+*.safetensors
+runs/*/checkpoints/
+runs/*/baselines/
+
+# Temporary / pilot scratch runs
+runs/smoke_test/
+runs/step2_igsm_pilot/
+runs/step2_igsm_v2/
+runs/stage1_s5/
+
+# LaTeX build intermediates (keep main.tex, main.pdf, and figures/)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/arxiv_source.tar.gz
+
+# Editor / OS / local agent artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.github/modernize/

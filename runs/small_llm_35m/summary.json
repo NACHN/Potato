@@ -1,0 +1,173 @@
+{
+  "config": {
+    "vocab_size": 16384,
+    "d_inv": 512,
+    "h_state": 640,
+    "n_heads": 10,
+    "n_field_heads": 8,
+    "field_key_dim": 64,
+    "field_val_dim": 64,
+    "chunk_size": 32,
+    "window": 64,
+    "mlp_x_dim": 10240,
+    "default_steps": 4,
+    "grad_checkpoint": false
+  },
+  "pretrain": {
+    "train_seconds": 11301.059741100296,
+    "tokens_m": 163.84,
+    "history": {
+      "step": [
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000
+      ],
+      "tokens_m": [
+        16.384,
+        32.768,
+        49.152,
+        65.536,
+        81.92,
+        98.304,
+        114.688,
+        131.072,
+        147.456,
+        163.84
+      ],
+      "train_loss": [
+        5.196757810175419,
+        3.873144558787346,
+        3.5732731950879097,
+        3.417165069282055,
+        3.307703789651394,
+        3.226958098948002,
+        3.1486532475948334,
+        3.0901798850297926,
+        3.0548703314065935,
+        3.0314095834195616
+      ],
+      "val_fw_loss": [
+        4.921521067619324,
+        4.446783804893494,
+        4.248367047309875,
+        4.131970310211182,
+        4.0412360548973085,
+        3.9620386123657227,
+        3.9084486842155455,
+        3.8620911955833437,
+        3.828513777256012,
+        3.810954415798187
+      ],
+      "val_fw_ppl": [
+        137.21116199335924,
+        85.35199342826616,
+        69.99102694339774,
+        62.30055350168612,
+        56.89662671322555,
+        52.56437518132172,
+        49.821602953473764,
+        47.56471455972046,
+        45.99412988985563,
+        45.193551728993775
+      ]
+    },
+    "fineweb_extrap": {
+      "512": {
+        "loss": 3.8094086945056915,
+        "ppl": 45.12374905544019
+      },
+      "1024": {
+        "loss": 3.7277785539627075,
+        "ppl": 41.586623037752204
+      },
+      "2048": {
+        "loss": 3.696957841515541,
+        "ppl": 40.32444422468962
+      }
+    },
+    "phi_off_1024": {
+      "loss": 4.034135594964027,
+      "ppl": 56.49406537155882
+    }
+  },
+  "sft": {
+    "train_seconds": 2833.8661808986217,
+    "tokens_m": 40.96,
+    "history": {
+      "step": [
+        400,
+        800,
+        1200,
+        1600,
+        2000,
+        2400,
+        2500
+      ],
+      "tokens_m": [
+        6.5536,
+        13.1072,
+        19.6608,
+        26.2144,
+        32.768,
+        39.3216,
+        40.96
+      ],
+      "train_loss": [
+        2.431260860711336,
+        2.321427904441953,
+        2.2465515913814307,
+        2.1894013614952565,
+        2.1429840730130674,
+        2.1270267061144112,
+        2.1342503616213797
+      ],
+      "val_sft_loss": [
+        2.3294495582580566,
+        2.2564458429813383,
+        2.2015538454055785,
+        2.1581119775772093,
+        2.1300358712673186,
+        2.1176401734352113,
+        2.1165241301059723
+      ],
+      "val_sft_ppl": [
+        10.272285681753528,
+        9.549089818443159,
+        9.039047875997515,
+        8.654781801104436,
+        8.415168668790944,
+        8.31150062703483,
+        8.302229806485052
+      ]
+    },
+    "samples": [
+      {
+        "user": "Hello! Who are you and what can you help me with?",
+        "assistant": "I'm looking for guidance on what specific areas of mathematics or physics you're referring to, and who are you? Do you have a specific question about a specific area of mathematics or any other field in mind?"
+      },
+      {
+        "user": "Explain why the sky is blue in simple terms.",
+        "assistant": "The sky is blue because it has a clear and white term, which means that it's more than the Earth's surface. When we look at the planet's surface, it's located in the form of a giant, circular structure called an arc. This curve is called the solar disk, which is the point where it crosses one or more of the Earth's surface and is formed by the sun. This phenomenon is known as the EDOE.\n\nWhen you look at a circular curve, the sky is usually blue, with no clouds in the middle, resulting in a clear, dense circle that grows to the point of no return. This is why it's called the \"Blue-light\" effect. The amount of light"
+      },
+      {
+        "user": "Write a short story about a brave little robot who learns to paint.",
+        "assistant": "Once upon a time, there was a young robot named Sarah. Sarah had lived in a small town with her family. One sunny day, as she was walking through the woods, she heard a familiar voice calling from her name. \"Hello,\" said Sarah. \"My name is Jack. I can't help but feel my heart rushing to your home.\"\n\n\"Who are you?\" she asked in a low, sly voice.\n\n\"I'm Jack, the little robot,\" Sarah said softly, giving her a gentle voice. \"I was just looking for my owner. She's been living my life long and living.\"\n\nJack smiled, taking in the sights she saw as Jack. He told her that he"
+      },
+      {
+        "user": "Give me three practical tips for staying healthy and sleeping well.",
+        "assistant": "1. **Prepare meals:** Blend everything together, and have a nutritious breakfast to keep your body getting full.\n2. **Dry foods:** Enjoying a healthy diet is essential for your overall health and well-being. Try whole grains such as spinach, guacamole, and brown rice or almond milk to keep your body active.\n3. **Breakfast:** Aim for at least five minutes of moderate-intensity aerobic activity for a balanced diet.\n4. **Lipit and Pumpkins:** Keep a healthy weight down on the road to the right distance, such as walking or cycling. \n\n5. **Potels and Track"
+      },
+      {
+        "user": "What is the difference between a planet and a star?",
+        "assistant": "The main difference between a planet and a star is their size. Earth is the size of a star, but it's not the size or shape of a planet."
+      }
+    ]
+  }
+}

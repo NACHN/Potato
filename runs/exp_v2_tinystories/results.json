@@ -1,0 +1,121 @@
+{
+  "pfd_v2_equal_T4": {
+    "name": "pfd_v2_equal_T4",
+    "total_params": 15701200,
+    "non_emb_params": 14128336,
+    "train_seconds": 570.5144334007055,
+    "bytes_per_token": {
+      "256": 31533472,
+      "1024": 31533472,
+      "4096": 31533472
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.655464636683464,
+        2.957999160885811,
+        2.6244079649448393,
+        2.4186056742072104,
+        2.285946687757969,
+        2.180017771720886,
+        2.1163418765366075,
+        2.061186153739691
+      ],
+      "val_loss": [
+        3.2335829039414725,
+        2.738951454559962,
+        2.50105486313502,
+        2.3453820745150247,
+        2.2334137757619223,
+        2.1523563464482627,
+        2.098842591047287,
+        2.067359502116839
+      ],
+      "val_ppl": [
+        25.37039400753878,
+        15.47075479932622,
+        12.195351604810343,
+        10.437259776792864,
+        9.331667988303016,
+        8.605111149650705,
+        8.156723781974026,
+        7.903925241723281
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.165891148149967,
+        "ppl": 8.72237137958414
+      },
+      "3": {
+        "loss": 2.081080161035061,
+        "ppl": 8.013119701004186
+      },
+      "4": {
+        "loss": 2.0703754909336567,
+        "ppl": 7.927799375825047
+      },
+      "6": {
+        "loss": 2.0807703882455826,
+        "ppl": 8.010637838988488
+      },
+      "8": {
+        "loss": 2.1026756204664707,
+        "ppl": 8.188048740585966
+      },
+      "10": {
+        "loss": 2.1364875435829163,
+        "ppl": 8.469636093581224
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.067359502116839,
+        "ppl": 7.903925241723281
+      },
+      "512": {
+        "loss": 2.0262171775102615,
+        "ppl": 7.585338030855643
+      },
+      "1024": {
+        "loss": 2.047960256536802,
+        "ppl": 7.752072729204676
+      }
+    },
+    "phi_ablation": {
+      "512": {
+        "ppl_normal": 7.585338030855643,
+        "ppl_zero_phi": 8.696889878459412,
+        "ppl_delta": 1.1115518476037698
+      },
+      "1024": {
+        "ppl_normal": 7.752072729204676,
+        "ppl_zero_phi": 8.89788710129148,
+        "ppl_delta": 1.1458143720868046
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to jump. One day, she decided to go on a big adventure with her friends. She hopped along the tracks of the hill and she saw the perfect place. She was so happy to find it, she decided to go on a long adventure.\n\nAs she walked, she saw a big bird in the distance. She wanted to catch the bird, so she flew down to help it. But the bird flew away and Lily couldn't see anyone. She started jumping around, but she didn't want to stay up.\n\n",
+      "One sunny day, a big dog named Max found a big bag of steak. Max was very excited to take the steak for the sun.\n\nMax saw Max and wanted to play with it. But Max did not know how to take it off. Max was sad and said, \"Please just your friend, Max. I am hungry.\"\n\nMax said, \"Let's go find the steak.\" They went to the garden and found the steak. Max said, \"Let's go see.\" Then, Max and Max went to the river. The steak was big and"
+    ]
+  }
+}

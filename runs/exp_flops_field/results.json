@@ -1,0 +1,502 @@
+{
+  "eqflops_T2_midphi": {
+    "name": "eqflops_T2_midphi",
+    "total_params": 8663040,
+    "non_emb_params": 7090176,
+    "t_min": 2,
+    "t_max": 2,
+    "eval_t": 2,
+    "mean_t": 2.0,
+    "active_ops": 14180352,
+    "flops_ratio_vs_tf": 1.0012743689162442,
+    "phi_shape": "48x256",
+    "phi_floats": 12288,
+    "train_seconds": 199.78128780052066,
+    "bytes_per_token": {
+      "256": 17399808,
+      "1024": 17399808,
+      "4096": 17399808
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.821421183943748,
+        3.0358248525857925,
+        2.7118407636880875,
+        2.5370332223176955,
+        2.409394342303276,
+        2.3198190265893937,
+        2.2519841241836547,
+        2.2220838579535482
+      ],
+      "val_loss": [
+        3.3359572291374207,
+        2.8258833090464273,
+        2.613592098156611,
+        2.4685234328111014,
+        2.3682586550712585,
+        2.2980319360891976,
+        2.2526237964630127,
+        2.226202388604482
+      ],
+      "val_ppl": [
+        28.10527353839759,
+        16.875844991012336,
+        13.647987817900098,
+        11.80500309614055,
+        10.6787806436522,
+        9.95457192999847,
+        9.51266241091686,
+        9.264615777921346
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.2288655191659927,
+        "ppl": 9.289321542076316
+      },
+      "3": {
+        "loss": 2.385267525911331,
+        "ppl": 10.861968134182979
+      },
+      "4": {
+        "loss": 2.6595392152667046,
+        "ppl": 14.289703104397491
+      },
+      "6": {
+        "loss": 3.1571046262979507,
+        "ppl": 23.50244894856849
+      },
+      "8": {
+        "loss": 3.5705101639032364,
+        "ppl": 35.53471705810872
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.226202388604482,
+        "ppl": 9.264615777921346
+      },
+      "512": {
+        "loss": 2.19468492269516,
+        "ppl": 8.977172107981117
+      },
+      "1024": {
+        "loss": 2.219544659058253,
+        "ppl": 9.203139345532636
+      }
+    },
+    "phi_ablation": {
+      "512": {
+        "ppl_normal": 8.977172107981117,
+        "ppl_zero_phi": 9.383861386677701,
+        "ppl_delta": 0.4066892786965841,
+        "loss_delta": 0.04430641730626439
+      },
+      "1024": {
+        "ppl_normal": 9.203139345532636,
+        "ppl_zero_phi": 9.642188064963523,
+        "ppl_delta": 0.43904871943088786,
+        "loss_delta": 0.04660340150197362
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to eat tasty food. She would eat juice every day and drink her water and drink it every day.\n\nOne day, Lily's mom told her that they were going to the park to play and buy a new drink. Lily was thrilled and couldn't wait to eat her delicious treats. When they got home, the news were done and Lily was so happy to have her new friend.\n\nLily's mom said, \"You should take care of what you have, Lily.\" Lily was very happy and said, \"Thank",
+      "One sunny day, a big dog named Max found a big box in his yard. Max was so excited! Max and Spot swam over to him and asked his owner for help.\n\nThe dog was very fast and did not let go. Max tried to help, but the dog was too small and just wouldn't turn into anything. Spot started to cry and ran back to his house.\n\nA few days later, Max's owner took him to the park where he was. The dog was very friendly and always gave Spot a big hug. Spot was so happy and he learned that sometimes the"
+    ]
+  },
+  "eqflops_T3_lowphi": {
+    "name": "eqflops_T3_lowphi",
+    "total_params": 6301504,
+    "non_emb_params": 4728640,
+    "t_min": 2,
+    "t_max": 4,
+    "eval_t": 3,
+    "mean_t": 3.0,
+    "active_ops": 14185920,
+    "flops_ratio_vs_tf": 1.0016675252840215,
+    "phi_shape": "16x96",
+    "phi_floats": 1536,
+    "train_seconds": 231.15011630021036,
+    "bytes_per_token": {
+      "256": 12647040,
+      "1024": 12647040,
+      "4096": 12647040
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.925434114933014,
+        3.107931143641472,
+        2.784479349255562,
+        2.6003942739963533,
+        2.478155018091202,
+        2.391984395980835,
+        2.3249688905477526,
+        2.2876193755865097
+      ],
+      "val_loss": [
+        3.4006587167580924,
+        2.883621503909429,
+        2.660434991121292,
+        2.5141987105210624,
+        2.410493572552999,
+        2.33731401960055,
+        2.2906571527322135,
+        2.264023174842199
+      ],
+      "val_ppl": [
+        29.983844404494903,
+        17.87890460040904,
+        14.302509210251525,
+        12.356703514629444,
+        11.139457919109475,
+        10.353390178964247,
+        9.881429156162454,
+        9.621721269755032
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.282978229224682,
+        "ppl": 9.805841006762211
+      },
+      "3": {
+        "loss": 2.2679162696003914,
+        "ppl": 9.659252551410464
+      },
+      "4": {
+        "loss": 2.2686064392328262,
+        "ppl": 9.665921375238597
+      },
+      "6": {
+        "loss": 2.6008263006806374,
+        "ppl": 13.474867728507341
+      },
+      "8": {
+        "loss": 2.6312387585639954,
+        "ppl": 13.890966802615859
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.264023174842199,
+        "ppl": 9.621721269755032
+      },
+      "512": {
+        "loss": 2.2379139761130014,
+        "ppl": 9.373756997315192
+      },
+      "1024": {
+        "loss": 2.258660058180491,
+        "ppl": 9.570256983938904
+      }
+    },
+    "phi_ablation": {
+      "512": {
+        "ppl_normal": 9.373756997315192,
+        "ppl_zero_phi": 9.736125566518611,
+        "ppl_delta": 0.36236856920341864,
+        "loss_delta": 0.037929276625315644
+      },
+      "1024": {
+        "ppl_normal": 9.570256983938904,
+        "ppl_zero_phi": 9.945109513030108,
+        "ppl_delta": 0.3748525290912035,
+        "loss_delta": 0.03842086593310068
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to fly. Every day, she would look for something special to make her look perfect. One day, she saw a big, scary monster!\n\nShe was so sad that she wanted to help it, but she kept running and trying to catch a real monster. The monster was very friendly and it made her smile.\n\nSuddenly, a big voice called out, \"Hello, little monster! What are you doing in our home? You should take this time from now on here.\"\n\nThe monster said, \"I know!",
+      "One sunny day, a big dog named Max found a big fence in his yard. Max was so excited!\n\nMax picked the fence with his hand and ran back to the dog. He was happy to have a friend to play with. The dog chased Max through the gate, but they were too fast. Max felt sad for what he did and ran back to his mom.\n\nMax's mom saw Max and said, \"Max, your dog is not nice. It makes me happy.\" Max felt better and gave Max a hug. Max was happy to help and he learned that sometimes the"
+    ]
+  },
+  "eqflops_T3_highphi": {
+    "name": "eqflops_T3_highphi",
+    "total_params": 6290688,
+    "non_emb_params": 4717824,
+    "t_min": 2,
+    "t_max": 4,
+    "eval_t": 3,
+    "mean_t": 3.0,
+    "active_ops": 14153472,
+    "flops_ratio_vs_tf": 0.9993763726580082,
+    "phi_shape": "64x384",
+    "phi_floats": 24576,
+    "train_seconds": 267.00793140009046,
+    "bytes_per_token": {
+      "256": 12663296,
+      "1024": 12663296,
+      "4096": 12663296
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.964305558800698,
+        3.1583269494771957,
+        2.839808688163757,
+        2.662252770662308,
+        2.546177363395691,
+        2.4655225563049314,
+        2.402011975646019,
+        2.366782613992691
+      ],
+      "val_loss": [
+        3.463448405265808,
+        2.933890571196874,
+        2.716942995786667,
+        2.581828107436498,
+        2.481007089217504,
+        2.4155396123727164,
+        2.370868374903997,
+        2.345717897017797
+      ],
+      "val_ppl": [
+        31.926883737432384,
+        18.800633596262717,
+        15.133986795807736,
+        13.22128601177741,
+        11.95329639410753,
+        11.195810125505698,
+        10.706685665594419,
+        10.440765432099214
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.362368069589138,
+        "ppl": 10.61606128166568
+      },
+      "3": {
+        "loss": 2.350596636533737,
+        "ppl": 10.491827665374764
+      },
+      "4": {
+        "loss": 2.3506161719560623,
+        "ppl": 10.492032629661194
+      },
+      "6": {
+        "loss": 2.4954962879419327,
+        "ppl": 12.127750881818939
+      },
+      "8": {
+        "loss": 2.476088337600231,
+        "ppl": 11.894645461073711
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.345717897017797,
+        "ppl": 10.440765432099214
+      },
+      "512": {
+        "loss": 2.3231137096881866,
+        "ppl": 10.207407780518903
+      },
+      "1024": {
+        "loss": 2.342559367418289,
+        "ppl": 10.407839990803726
+      }
+    },
+    "phi_ablation": {
+      "512": {
+        "ppl_normal": 10.207407780518903,
+        "ppl_zero_phi": 10.637677551826828,
+        "ppl_delta": 0.4302697713079251,
+        "loss_delta": 0.041288475195566665
+      },
+      "1024": {
+        "ppl_normal": 10.407839990803726,
+        "ppl_zero_phi": 10.85317331575247,
+        "ppl_delta": 0.4453333249487432,
+        "loss_delta": 0.04189814130465175
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to fly around. One day, her mom would go to the park with her mom and daddy.\n\nThey saw a big dog who was lost. The dog was running around and wanted to help and see the dog. Lily asked her daddy, \"Can I help him?\" Her daddy said, \"Of course, I can help you. But you need to clean up the dog too.\"\n\nLily thought for a moment and then said, \"That's okay, little girl. But you have to help me fix it. You have",
+      "One sunny day, a big dog named Max found a big fence in the yard. Max wagged his tail and wagged his tail. Spot wagged his tail and barked loudly. Max barked and barked happily. \"Don't worry, Max! We can't catch you.\"\n\nMax and Max started to fight and he started to cry. But Spot did not want to share his tail, but he was not polite. Max was very sad and didn't want to go on the farm. He had an idea.\n\nThey decided to play together every day. Max got to play in the rain. He"
+    ]
+  },
+  "v13_T4_highphi_14m": {
+    "name": "v13_T4_highphi_14m",
+    "total_params": 15731712,
+    "non_emb_params": 14158848,
+    "t_min": 3,
+    "t_max": 5,
+    "eval_t": 4,
+    "mean_t": 4.0,
+    "active_ops": 56635392,
+    "flops_ratio_vs_tf": 3.9990238876386215,
+    "phi_shape": "64x512",
+    "phi_floats": 32768,
+    "train_seconds": 641.928117999807,
+    "bytes_per_token": {
+      "256": 31594496,
+      "1024": 31594496,
+      "4096": 31594496
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.677289173901081,
+        2.951372874379158,
+        2.6289292126893997,
+        2.439513711929321,
+        2.3183265791833403,
+        2.218570918738842,
+        2.1602994637191295,
+        2.1083895829319954
+      ],
+      "val_loss": [
+        3.228862702846527,
+        2.7359867791334787,
+        2.5148368775844574,
+        2.3721019426981607,
+        2.268445680538813,
+        2.1956752240657806,
+        2.143704801797867,
+        2.116015816728274
+      ],
+      "val_ppl": [
+        25.25092283177357,
+        15.424956954160832,
+        12.364591672538193,
+        10.719901237689957,
+        9.664367619235119,
+        8.986066617219393,
+        8.530984762549746,
+        8.298010744403381
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.203538365662098,
+        "ppl": 9.05700386072175
+      },
+      "3": {
+        "loss": 2.12381649017334,
+        "ppl": 8.362993943299747
+      },
+      "4": {
+        "loss": 2.118546035140753,
+        "ppl": 8.319033108346542
+      },
+      "6": {
+        "loss": 2.1318632811307907,
+        "ppl": 8.430560690501842
+      },
+      "8": {
+        "loss": 2.1662446558475494,
+        "ppl": 8.725455350079534
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.116015816728274,
+        "ppl": 8.298010744403381
+      },
+      "512": {
+        "loss": 2.081963141759237,
+        "ppl": 8.020198255894547
+      },
+      "1024": {
+        "loss": 2.110482464234034,
+        "ppl": 8.252221726173307
+      }
+    },
+    "phi_ablation": {
+      "512": {
+        "ppl_normal": 8.020198255894547,
+        "ppl_zero_phi": 8.268542991323715,
+        "ppl_delta": 0.24834473542916768,
+        "loss_delta": 0.03049517174561789
+      },
+      "1024": {
+        "ppl_normal": 8.252221726173307,
+        "ppl_zero_phi": 8.499513160793098,
+        "ppl_delta": 0.24729143461979142,
+        "loss_delta": 0.029526422421137788
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to jump. One day, she decided to go on a long ride with her friends. She hopped onto her bike and played for hours. \n\nWhen they arrived, the sun was shining in the sky, and the sun was shining brightly. Lily said, \"I like to swing!\" \n\nAfter playing outside, Lily and her friends saw a big dog. The dog was barking and running towards them. Lily and her friends did not want to see the dog.\n\n\"Who is there?\" Lily asked her mom.\n\n\"",
+      "One sunny day, a big dog named Max found a new toy. It was red and red. Max wanted to throw it for the ball, but his mom said it was too expensive.\n\nAfter they played, the big dog and Max wanted to play with the ball. But they knew they had to give it back to Max and Spot. They ran after the big dog, but they could not find him. Then, they saw a big truck driving by. The truck was not happy.\n\nMax was very sad because he loved Spot. He wanted to help the truck and make his friends"
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+========================================================================
+MODEL: eqflops_T2_midphi | FLOPs=1.00x | Phi=48x256 | PPL@256=9.26
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to eat tasty food. She would eat juice every day and drink her water and drink it every day.
+
+One day, Lily's mom told her that they were going to the park to play and buy a new drink. Lily was thrilled and couldn't wait to eat her delicious treats. When they got home, the news were done and Lily was so happy to have her new friend.
+
+Lily's mom said, "You should take care of what you have, Lily." Lily was very happy and said, "Thank
+
+[Sample 2]
+One sunny day, a big dog named Max found a big box in his yard. Max was so excited! Max and Spot swam over to him and asked his owner for help.
+
+The dog was very fast and did not let go. Max tried to help, but the dog was too small and just wouldn't turn into anything. Spot started to cry and ran back to his house.
+
+A few days later, Max's owner took him to the park where he was. The dog was very friendly and always gave Spot a big hug. Spot was so happy and he learned that sometimes the
+
+========================================================================
+MODEL: eqflops_T3_lowphi | FLOPs=1.00x | Phi=16x96 | PPL@256=9.62
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to fly. Every day, she would look for something special to make her look perfect. One day, she saw a big, scary monster!
+
+She was so sad that she wanted to help it, but she kept running and trying to catch a real monster. The monster was very friendly and it made her smile.
+
+Suddenly, a big voice called out, "Hello, little monster! What are you doing in our home? You should take this time from now on here."
+
+The monster said, "I know!
+
+[Sample 2]
+One sunny day, a big dog named Max found a big fence in his yard. Max was so excited!
+
+Max picked the fence with his hand and ran back to the dog. He was happy to have a friend to play with. The dog chased Max through the gate, but they were too fast. Max felt sad for what he did and ran back to his mom.
+
+Max's mom saw Max and said, "Max, your dog is not nice. It makes me happy." Max felt better and gave Max a hug. Max was happy to help and he learned that sometimes the
+
+========================================================================
+MODEL: eqflops_T3_highphi | FLOPs=1.00x | Phi=64x384 | PPL@256=10.44
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to fly around. One day, her mom would go to the park with her mom and daddy.
+
+They saw a big dog who was lost. The dog was running around and wanted to help and see the dog. Lily asked her daddy, "Can I help him?" Her daddy said, "Of course, I can help you. But you need to clean up the dog too."
+
+Lily thought for a moment and then said, "That's okay, little girl. But you have to help me fix it. You have
+
+[Sample 2]
+One sunny day, a big dog named Max found a big fence in the yard. Max wagged his tail and wagged his tail. Spot wagged his tail and barked loudly. Max barked and barked happily. "Don't worry, Max! We can't catch you."
+
+Max and Max started to fight and he started to cry. But Spot did not want to share his tail, but he was not polite. Max was very sad and didn't want to go on the farm. He had an idea.
+
+They decided to play together every day. Max got to play in the rain. He
+
+========================================================================
+MODEL: v13_T4_highphi_14m | FLOPs=4.00x | Phi=64x512 | PPL@256=8.30
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to jump. One day, she decided to go on a long ride with her friends. She hopped onto her bike and played for hours. 
+
+When they arrived, the sun was shining in the sky, and the sun was shining brightly. Lily said, "I like to swing!" 
+
+After playing outside, Lily and her friends saw a big dog. The dog was barking and running towards them. Lily and her friends did not want to see the dog.
+
+"Who is there?" Lily asked her mom.
+
+"
+
+[Sample 2]
+One sunny day, a big dog named Max found a new toy. It was red and red. Max wanted to throw it for the ball, but his mom said it was too expensive.
+
+After they played, the big dog and Max wanted to play with the ball. But they knew they had to give it back to Max and Spot. They ran after the big dog, but they could not find him. Then, they saw a big truck driving by. The truck was not happy.
+
+Max was very sad because he loved Spot. He wanted to help the truck and make his friends
+

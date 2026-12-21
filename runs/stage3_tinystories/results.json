@@ -1,0 +1,594 @@
+{
+  "baseline_15m": {
+    "name": "baseline_15m",
+    "total_params": 15735168,
+    "non_emb_params": 14162304,
+    "train_seconds": 152.33355209976435,
+    "bytes_per_token": {
+      "256": 34616064,
+      "1024": 44053248,
+      "4096": 81801984
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        5.0926691931486125,
+        3.1423238456249236,
+        2.7145773911476136,
+        2.486892853975296,
+        2.3306384843587877,
+        2.2204326835274695,
+        2.1364021474123,
+        2.1011797070503233
+      ],
+      "val_loss": [
+        3.4982573986053467,
+        2.8692511717478433,
+        2.5860853791236877,
+        2.405771553516388,
+        2.2807749211788177,
+        2.193358729283015,
+        2.135408182938894,
+        2.1053656935691833
+      ],
+      "val_ppl": [
+        33.05779517690903,
+        17.623816046015286,
+        13.277692602279513,
+        11.086981182341054,
+        9.784259502457322,
+        8.965274532458736,
+        8.460499233583217,
+        8.210104843230217
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.10759524255991,
+        "ppl": 8.228430095129573
+      },
+      "4": {
+        "loss": 2.10759524255991,
+        "ppl": 8.228430095129573
+      },
+      "6": {
+        "loss": 2.10759524255991,
+        "ppl": 8.228430095129573
+      },
+      "8": {
+        "loss": 2.10759524255991,
+        "ppl": 8.228430095129573
+      },
+      "10": {
+        "loss": 2.10759524255991,
+        "ppl": 8.228430095129573
+      },
+      "12": {
+        "loss": 2.10759524255991,
+        "ppl": 8.228430095129573
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.1053656935691833,
+        "ppl": 8.210104843230217
+      },
+      "512": {
+        "loss": 2.175596455732981,
+        "ppl": 8.807436802008072
+      },
+      "1024": {
+        "loss": 2.493266691764196,
+        "ppl": 12.100741016543541
+      }
+    },
+    "phi_ablation": {},
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to eat tasty food. She loved to eat yummy food and eat yummy food for dinner. One day, she went to the store and saw a big, juicy fruit on the floor. She picked it and ate it all up.\n\nAfter a while, Lily's mom called her for lunch. They went to the kitchen and got out of the bowl. Lily was so happy and thanked her mom for helping her. From that day on, Lily always ate all the yummy apples and helped her mom buy them.",
+      "One sunny day, a big dog named Max found a big fence in his yard. He was very careful and didn't get dirty.\n\nMax wanted to save his friends, so he started to search for the fence. He found a big, old dog that was just the most special way to eat. Max smiled and followed the dog into the garden. \n\nOn the way home, Max found many other dogs. He was so grateful that he could have a friend. Max and the dog became good friends and always stayed with Max every day."
+    ]
+  },
+  "pfd_compact_4m": {
+    "name": "pfd_compact_4m",
+    "total_params": 5174880,
+    "non_emb_params": 3602016,
+    "train_seconds": 372.09734359942377,
+    "bytes_per_token": {
+      "256": 10388672,
+      "1024": 10388672,
+      "4096": 10388672
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        5.001176645159721,
+        3.226572679281235,
+        2.907374939918518,
+        2.7361757212877276,
+        2.6265142762660982,
+        2.541967564821243,
+        2.4773016023635863,
+        2.4428938394784927
+      ],
+      "val_loss": [
+        3.5187570651372275,
+        3.0175680418809256,
+        2.8055442174275718,
+        2.670818477869034,
+        2.5782591501871743,
+        2.5100740492343903,
+        2.464070647954941,
+        2.439253161350886
+      ],
+      "val_ppl": [
+        33.74246270564765,
+        20.441518268973613,
+        16.53607267667517,
+        14.45179282604773,
+        13.174183909910985,
+        12.305841264897195,
+        11.752554814243734,
+        11.464475431396172
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.6694999411702156,
+        "ppl": 14.43275016382623
+      },
+      "4": {
+        "loss": 2.4530884250998497,
+        "ppl": 11.624191784003735
+      },
+      "6": {
+        "loss": 2.4454391822218895,
+        "ppl": 11.535614723406193
+      },
+      "8": {
+        "loss": 2.448927327990532,
+        "ppl": 11.57592288860061
+      },
+      "10": {
+        "loss": 2.4543721675872803,
+        "ppl": 11.639123835282565
+      },
+      "12": {
+        "loss": 2.460607849061489,
+        "ppl": 11.711928461478236
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.439253161350886,
+        "ppl": 11.464475431396172
+      },
+      "512": {
+        "loss": 2.4193449119726815,
+        "ppl": 11.238494699586782
+      },
+      "1024": {
+        "loss": 2.441626230875651,
+        "ppl": 11.4917137350714
+      }
+    },
+    "phi_ablation": {
+      "256": {
+        "ppl_normal": 11.464475431396172,
+        "ppl_zero_phi": 12.373554225695944,
+        "ppl_delta": 0.9090787942997718,
+        "loss_delta": 0.07630831003189087
+      },
+      "512": {
+        "ppl_normal": 11.238494699586782,
+        "ppl_zero_phi": 12.210808978208533,
+        "ppl_delta": 0.9723142786217505,
+        "loss_delta": 0.08297662933667516
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to fly. One day, she decided to go on a big adventure with her friends. She saw a big tree and wanted to play with it. \n\nLily walked over to the tree and found a big hill. She showed it to her friends and they played together. They played together and had so much fun.",
+      "One sunny day, a big dog named Max found a big dog. It was red and red. Suddenly, Max and Spot swam closer to the dog. The dog saw Max and the man. The dog was fast and did not like the dog.\n\nTim was sad and sad. He wanted to play with the dog too. But the dog did not want to stop. The man looked at the dog and saw Tim and Tim. The dog was scared and started to run away.\n\nBut Tom felt better and decided to stay away. He went to sleep and played with the dog. Tim"
+    ]
+  },
+  "pfd_equal_15m": {
+    "name": "pfd_equal_15m",
+    "total_params": 15731008,
+    "non_emb_params": 14158144,
+    "train_seconds": 713.4206171985716,
+    "bytes_per_token": {
+      "256": 31539840,
+      "1024": 31539840,
+      "4096": 31539840
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.817034243941307,
+        3.0533280116319657,
+        2.755224727988243,
+        2.5882747524976732,
+        2.4709493058919905,
+        2.377083587050438,
+        2.3026474183797836,
+        2.261584387421608
+      ],
+      "val_loss": [
+        3.3446390330791473,
+        2.8602698942025504,
+        2.6572773257891336,
+        2.5246330201625824,
+        2.4246921241283417,
+        2.3450874586900077,
+        2.294583568970362,
+        2.266374866167704
+      ],
+      "val_ppl": [
+        28.350340284409896,
+        17.46624033749903,
+        14.257417901852644,
+        12.48631219789156,
+        11.298750271145801,
+        10.434185247817492,
+        9.920304029580796,
+        9.644375215304617
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.5913668423891068,
+        "ppl": 13.348003757462251
+      },
+      "4": {
+        "loss": 2.276832140982151,
+        "ppl": 9.74575826867981
+      },
+      "6": {
+        "loss": 2.2692002207040787,
+        "ppl": 9.671662524579164
+      },
+      "8": {
+        "loss": 2.271784394979477,
+        "ppl": 9.696688107382522
+      },
+      "10": {
+        "loss": 2.2756598368287086,
+        "ppl": 9.734339969950183
+      },
+      "12": {
+        "loss": 2.279994897544384,
+        "ppl": 9.776630524578312
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.266374866167704,
+        "ppl": 9.644375215304617
+      },
+      "512": {
+        "loss": 2.2412406702836356,
+        "ppl": 9.404992546828641
+      },
+      "1024": {
+        "loss": 2.263738214969635,
+        "ppl": 9.618979855903179
+      }
+    },
+    "phi_ablation": {
+      "256": {
+        "ppl_normal": 9.644375215304617,
+        "ppl_zero_phi": 10.161381386174712,
+        "ppl_delta": 0.5170061708700953,
+        "loss_delta": 0.05221952994664525
+      },
+      "512": {
+        "ppl_normal": 9.404992546828641,
+        "ppl_zero_phi": 9.925199297070927,
+        "ppl_delta": 0.520206750242286,
+        "loss_delta": 0.053836236397425186
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to jump in the sunshine. She had a pretty pink dress and her favorite one was a pink dress. One day, Lily's mommy gave her a big smile on the night. Lily wanted to go and see the sun shining, but she did not want to leave it. \n\nLily went to bed and played with her toys all day. She felt sad because she couldn't play too by herself. Her mommy tried to help her, but it was too late. Lily had to leave the park and be safe. \n\nFrom then on",
+      "One sunny day, a big dog named Max found a big dog. It was an attractive dog. The dog was very polite. Tom wanted to be the big dog. Max barked and threw a ball with its tail.\n\nTom was very happy. He ran back up the tree. But he was too close to the cat. The cat fell and hurt his leg. The cat tried to help Tim, but it was hard. Tom was hurt. He kept on playing with the ball. \n\nAfter the cat was gone, Tom and the cat played together all day long. They were happy and"
+    ]
+  },
+  "pfd_v13_compact": {
+    "name": "pfd_v13_compact",
+    "total_params": 5172992,
+    "non_emb_params": 3600128,
+    "train_seconds": 429.9,
+    "bytes_per_token": {
+      "256": 10391040,
+      "1024": 10391040,
+      "4096": 10391040
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.8854,
+        3.0699,
+        2.744,
+        2.5625,
+        2.4423,
+        2.3542,
+        2.2864,
+        2.2509
+      ],
+      "val_loss": [
+        3.3745,
+        2.8617,
+        2.6347,
+        2.4968,
+        2.3993,
+        2.3253,
+        2.278,
+        2.253
+      ],
+      "val_ppl": [
+        29.21,
+        17.49,
+        13.94,
+        12.14,
+        11.02,
+        10.23,
+        9.76,
+        9.52
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.6301099061965942,
+        "ppl": 13.875294799208557
+      },
+      "4": {
+        "loss": 2.2622840255498886,
+        "ppl": 9.605002202708839
+      },
+      "6": {
+        "loss": 2.2568687573075294,
+        "ppl": 9.553129119408382
+      },
+      "8": {
+        "loss": 2.25906153768301,
+        "ppl": 9.574100017349746
+      },
+      "10": {
+        "loss": 2.274781033396721,
+        "ppl": 9.725789156368927
+      },
+      "12": {
+        "loss": 2.3028236478567123,
+        "ppl": 10.002385833191406
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.2529528737068176,
+        "ppl": 9.515793326772616
+      },
+      "512": {
+        "loss": 2.225824306408564,
+        "ppl": 9.261113653730813
+      },
+      "1024": {
+        "loss": 2.246587256590525,
+        "ppl": 9.45541181657755
+      }
+    },
+    "phi_ablation": {
+      "256": {
+        "ppl_normal": 9.515793326772616,
+        "ppl_zero_phi": 9.895361550839533,
+        "ppl_delta": 0.3795682240669169,
+        "loss_delta": 0.03911324342091893
+      },
+      "512": {
+        "ppl_normal": 9.261113653730813,
+        "ppl_zero_phi": 9.67747933069586,
+        "ppl_delta": 0.41636567696504656,
+        "loss_delta": 0.04397716124852513
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to play outside. One day, her mom would go to the park with her brother and play with her toys. Lily played with her toys all day, and she loved the sound of her face when she saw a boy who was very hungry.\n\nOne day, Lily saw a big apple and decided to eat it. She picked it up and asked her mom for help. Her mom said, \"Let's have a look out of the apple and take a bite.\"\n\nLily smiled and said, \"Yes, please. Let's",
+      "One sunny day, a big dog named Max found a big, shiny new toy. Max was so excited!\n\nMax picked the toy with his blue toy. He was very happy.\n\nAfter they were finished, they both ate the toy. They were so happy and played together. Max and Max learned that sometimes we have to clean up and keep it safe."
+    ]
+  },
+  "pfd_v13_equal": {
+    "name": "pfd_v13_equal",
+    "total_params": 15709696,
+    "non_emb_params": 14136832,
+    "train_seconds": 908.6570545006543,
+    "bytes_per_token": {
+      "256": 31509504,
+      "1024": 31509504,
+      "4096": 31509504
+    },
+    "history": {
+      "step": [
+        200,
+        400,
+        600,
+        800,
+        1000,
+        1200,
+        1400,
+        1600
+      ],
+      "tokens_m": [
+        1.6384,
+        3.2768,
+        4.9152,
+        6.5536,
+        8.192,
+        9.8304,
+        11.4688,
+        13.1072
+      ],
+      "train_loss": [
+        4.608510325551033,
+        2.930551759004593,
+        2.6081241977214815,
+        2.41188766181469,
+        2.283873328268528,
+        2.179106468707323,
+        2.1164241798222063,
+        2.0620205710828303
+      ],
+      "val_loss": [
+        3.2068473796049752,
+        2.733509341875712,
+        2.503003607193629,
+        2.3484798868497214,
+        2.2398385206858316,
+        2.1612224181493125,
+        2.1050672630469003,
+        2.075560972094536
+      ],
+      "val_ppl": [
+        24.701090182542735,
+        15.386789888879402,
+        12.219140395396657,
+        10.469642580898206,
+        9.391814581210365,
+        8.681743895820121,
+        8.207655062916645,
+        7.969015600758622
+      ]
+    },
+    "t_scaling_256": {
+      "2": {
+        "loss": 2.468543991446495,
+        "ppl": 11.80524579338978
+      },
+      "4": {
+        "loss": 2.085879310965538,
+        "ppl": 8.051668290102462
+      },
+      "6": {
+        "loss": 2.0785995312035084,
+        "ppl": 7.9932667513201565
+      },
+      "8": {
+        "loss": 2.080440167337656,
+        "ppl": 8.007992995603553
+      },
+      "10": {
+        "loss": 2.091885808855295,
+        "ppl": 8.100176154048327
+      },
+      "12": {
+        "loss": 2.1180305108428,
+        "ppl": 8.31474554990895
+      }
+    },
+    "len_extrap": {
+      "256": {
+        "loss": 2.075560972094536,
+        "ppl": 7.969015600758622
+      },
+      "512": {
+        "loss": 2.04203037917614,
+        "ppl": 7.706239914418178
+      },
+      "1024": {
+        "loss": 2.067740966876348,
+        "ppl": 7.906940885809196
+      }
+    },
+    "phi_ablation": {
+      "256": {
+        "ppl_normal": 7.969015600758622,
+        "ppl_zero_phi": 8.150064962979076,
+        "ppl_delta": 0.1810493622204543,
+        "loss_delta": 0.022464926044146072
+      },
+      "512": {
+        "ppl_normal": 7.706239914418178,
+        "ppl_zero_phi": 7.8915182794273,
+        "ppl_delta": 0.18527836500912276,
+        "loss_delta": 0.023758168021837722
+      }
+    },
+    "samples": [
+      "Once upon a time, there was a little girl named Lily who loved to eat tasty snacks. She would eat all the treats and drink her medicine. One day, she went to the market with her mommy and she saw a small, colorful carrot. She wanted to eat it, but her mommy told her to wait until a big mess of him. \n\nAt the end of the day, the little girl saw a big dog in the pond. The dog wanted to pet the dog, but he did not want to see anyone. Lily started to cry because she loved her old home. \n\nHer mommy heard",
+      "One sunny day, a big dog named Max found a big fence in the yard. Max was very careful with the fence but he wanted to play with the fence. Max tried to lift the fence to it, but he could not. Max was sad.\n\nMax's friend, a little girl, saw Max and asked, \"Why are you sad, Max?\" Max said, \"I lost my hole in the fence and I see it.\" Max wagged his tail and Max was happy to hear that.\n\nThe next day, Max went back to playing in the yard. He saw his friends"
+    ]
+  }
+}

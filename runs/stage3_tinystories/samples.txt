@@ -1,0 +1,86 @@
+========================================================================
+MODEL: baseline_15m (non_emb=14,162,304, PPL@256=8.21)
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to eat tasty food. She loved to eat yummy food and eat yummy food for dinner. One day, she went to the store and saw a big, juicy fruit on the floor. She picked it and ate it all up.
+
+After a while, Lily's mom called her for lunch. They went to the kitchen and got out of the bowl. Lily was so happy and thanked her mom for helping her. From that day on, Lily always ate all the yummy apples and helped her mom buy them.
+
+[Sample 2]
+One sunny day, a big dog named Max found a big fence in his yard. He was very careful and didn't get dirty.
+
+Max wanted to save his friends, so he started to search for the fence. He found a big, old dog that was just the most special way to eat. Max smiled and followed the dog into the garden. 
+
+On the way home, Max found many other dogs. He was so grateful that he could have a friend. Max and the dog became good friends and always stayed with Max every day.
+
+========================================================================
+MODEL: pfd_compact_4m (non_emb=3,602,016, PPL@256=11.46)
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to fly. One day, she decided to go on a big adventure with her friends. She saw a big tree and wanted to play with it. 
+
+Lily walked over to the tree and found a big hill. She showed it to her friends and they played together. They played together and had so much fun.
+
+[Sample 2]
+One sunny day, a big dog named Max found a big dog. It was red and red. Suddenly, Max and Spot swam closer to the dog. The dog saw Max and the man. The dog was fast and did not like the dog.
+
+Tim was sad and sad. He wanted to play with the dog too. But the dog did not want to stop. The man looked at the dog and saw Tim and Tim. The dog was scared and started to run away.
+
+But Tom felt better and decided to stay away. He went to sleep and played with the dog. Tim
+
+========================================================================
+MODEL: pfd_equal_15m (non_emb=14,158,144, PPL@256=9.64)
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to jump in the sunshine. She had a pretty pink dress and her favorite one was a pink dress. One day, Lily's mommy gave her a big smile on the night. Lily wanted to go and see the sun shining, but she did not want to leave it. 
+
+Lily went to bed and played with her toys all day. She felt sad because she couldn't play too by herself. Her mommy tried to help her, but it was too late. Lily had to leave the park and be safe. 
+
+From then on
+
+[Sample 2]
+One sunny day, a big dog named Max found a big dog. It was an attractive dog. The dog was very polite. Tom wanted to be the big dog. Max barked and threw a ball with its tail.
+
+Tom was very happy. He ran back up the tree. But he was too close to the cat. The cat fell and hurt his leg. The cat tried to help Tim, but it was hard. Tom was hurt. He kept on playing with the ball. 
+
+After the cat was gone, Tom and the cat played together all day long. They were happy and
+
+========================================================================
+MODEL: pfd_v13_compact (non_emb=3,600,128, PPL@256=9.52)
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to play outside. One day, her mom would go to the park with her brother and play with her toys. Lily played with her toys all day, and she loved the sound of her face when she saw a boy who was very hungry.
+
+One day, Lily saw a big apple and decided to eat it. She picked it up and asked her mom for help. Her mom said, "Let's have a look out of the apple and take a bite."
+
+Lily smiled and said, "Yes, please. Let's
+
+[Sample 2]
+One sunny day, a big dog named Max found a big, shiny new toy. Max was so excited!
+
+Max picked the toy with his blue toy. He was very happy.
+
+After they were finished, they both ate the toy. They were so happy and played together. Max and Max learned that sometimes we have to clean up and keep it safe.
+
+========================================================================
+MODEL: pfd_v13_equal (non_emb=14,136,832, PPL@256=7.97)
+========================================================================
+
+[Sample 1]
+Once upon a time, there was a little girl named Lily who loved to eat tasty snacks. She would eat all the treats and drink her medicine. One day, she went to the market with her mommy and she saw a small, colorful carrot. She wanted to eat it, but her mommy told her to wait until a big mess of him. 
+
+At the end of the day, the little girl saw a big dog in the pond. The dog wanted to pet the dog, but he did not want to see anyone. Lily started to cry because she loved her old home. 
+
+Her mommy heard
+
+[Sample 2]
+One sunny day, a big dog named Max found a big fence in the yard. Max was very careful with the fence but he wanted to play with the fence. Max tried to lift the fence to it, but he could not. Max was sad.
+
+Max's friend, a little girl, saw Max and asked, "Why are you sad, Max?" Max said, "I lost my hole in the fence and I see it." Max wagged his tail and Max was happy to hear that.
+
+The next day, Max went back to playing in the yard. He saw his friends
+

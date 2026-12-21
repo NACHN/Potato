@@ -1,0 +1,241 @@
+{
+  "config": {
+    "vocab_size": 16384,
+    "d_inv": 512,
+    "h_state": 640,
+    "n_heads": 10,
+    "n_field_heads": 8,
+    "field_key_dim": 64,
+    "field_val_dim": 64,
+    "chunk_size": 32,
+    "window": 64,
+    "mlp_x_dim": 10240,
+    "default_steps": 4,
+    "grad_checkpoint": false
+  },
+  "resumed_from": "runs\\small_llm_35m\\checkpoints\\pretrain_final.pt",
+  "pretrain": {
+    "train_seconds": 25131.20809370093,
+    "added_tokens_m": 409.6,
+    "cumulative_tokens_m": 573.44,
+    "history": {
+      "step": [
+        0,
+        2000,
+        4000,
+        6000,
+        8000,
+        10000,
+        12000,
+        14000,
+        16000,
+        18000,
+        20000,
+        22000,
+        24000,
+        25000
+      ],
+      "cum_tokens_m": [
+        163.84,
+        196.608,
+        229.376,
+        262.144,
+        294.91200000000003,
+        327.68,
+        360.448,
+        393.216,
+        425.98400000000004,
+        458.75199999999995,
+        491.52,
+        524.288,
+        557.056,
+        573.44
+      ],
+      "train_loss": [
+        3.810954415798187,
+        3.643292602330446,
+        3.5651845895051957,
+        3.499028334349394,
+        3.45458030590415,
+        3.4067030546069144,
+        3.363638414025307,
+        3.3203906952142717,
+        3.2882971850931644,
+        3.250469446718693,
+        3.2218575427532197,
+        3.1980395574867724,
+        3.1822403703927993,
+        3.172928903758526
+      ],
+      "val_fw_loss": [
+        3.810954415798187,
+        3.8752041816711427,
+        3.8166847705841063,
+        3.7689118504524233,
+        3.7363198161125184,
+        3.6959425806999207,
+        3.6524837613105774,
+        3.6224390983581545,
+        3.5915547132492067,
+        3.5603543639183046,
+        3.5332852840423583,
+        3.51684650182724,
+        3.507188069820404,
+        3.5033923864364622
+      ],
+      "val_fw_ppl": [
+        45.193551728993775,
+        48.19253731939649,
+        45.45327024335564,
+        43.3328865111182,
+        41.943346552898966,
+        40.28352517182691,
+        38.57034671077661,
+        37.42874897712414,
+        36.290453338390776,
+        35.175659921475784,
+        34.23625889439814,
+        33.67805713946085,
+        33.35434570336092,
+        33.2279831354531
+      ]
+    },
+    "fineweb_extrap": {
+      "512": {
+        "loss": 3.5003903061151505,
+        "ppl": 33.12837964481112
+      },
+      "1024": {
+        "loss": 3.4225478768348694,
+        "ppl": 30.647401433135705
+      },
+      "2048": {
+        "loss": 3.389582186937332,
+        "ppl": 29.653560036992573
+      },
+      "4096": {
+        "loss": 3.425926625728607,
+        "ppl": 30.751126438520895
+      }
+    },
+    "phi_off_1024": {
+      "loss": 3.91754686832428,
+      "ppl": 50.27695737786395
+    },
+    "phi_off_2048": {
+      "loss": 3.9206898510456085,
+      "ppl": 50.435225572999315
+    }
+  },
+  "sft": {
+    "train_seconds": 3573.6856232993305,
+    "total_chats": 128000,
+    "history": {
+      "step": [
+        500,
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000
+      ],
+      "chats_k": [
+        16.0,
+        32.0,
+        48.0,
+        64.0,
+        80.0,
+        96.0,
+        112.0,
+        128.0
+      ],
+      "train_loss": [
+        2.07226035541296,
+        2.037588573694229,
+        1.9813361391425133,
+        1.9153440072834491,
+        1.8683024429380894,
+        1.8111279295682907,
+        1.7769555178582668,
+        1.7492986049056054
+      ],
+      "val_sft_loss": [
+        2.101211030036211,
+        2.066218640655279,
+        2.0174440406262875,
+        1.9804660119116306,
+        1.9427341744303703,
+        1.9093835204839706,
+        1.8913029581308365,
+        1.8834263123571873
+      ],
+      "val_sft_ppl": [
+        8.176065380257484,
+        7.894913099800142,
+        7.519081884088227,
+        7.246118976229906,
+        6.977803444132207,
+        6.748926940598955,
+        6.627999062578961,
+        6.575997728671749
+      ]
+    },
+    "samples": [
+      [
+        {
+          "user": "Hi! How are you doing today?",
+          "assistant": "Today's going to be a fantastic day. I've been thinking about our newest project, \"The Hobbit,\" and I think it's a real showstopper. We've been planning some amazing projects for over 20 years, and I'm sure the rest of us are excited about them. What do you think?"
+        }
+      ],
+      [
+        {
+          "user": "Who are you and what can you help me with?",
+          "assistant": "I'm an AI assistant with a wide range of tasks, but I can provide a variety of responses. What specific task or topic would you like help with? Do you have any specific goals or constraints in mind, or would you like me to share those as well?"
+        }
+      ],
+      [
+        {
+          "user": "I'm feeling a bit tired after working all day. Any relaxing ideas?",
+          "assistant": "Feeling tired after working all day can be frustrating, but there are a few things you can try to reduce your fatigue: \n\n1. Take regular breaks: It's essential to take a few minutes to refresh your mind and body, as this can help clear the air and prevent burnout from building up.\n\n2. Take a short walk: Take a walk in a park or park, or try some deep breathing exercises like going for a walk outside in your bedroom or taking a walk in nature.\n\n3. Exercise regularly: Physical activity can help boost your mood and reduce the production of endorphins, chemicals in the brain that act as natural painkillers.\n\n4. Get enough sleep: Try to establish a consistent sleep schedule, including light, deep"
+        }
+      ],
+      [
+        {
+          "user": "Explain why the sky is blue in simple terms.",
+          "assistant": "A sky is a clear and dark sky, where the sky appears red and blue in the colors. At first glance, it may seem to look like it's a single entity with its own gravity, but as you explore this distinction, you become more aware of your surroundings and more willing to take a step forward.\n\nA sky is often described as a constant, soothing and gentle, with deep colors and dark colors that allow for the natural flow of the scene. This phenomenon can be seen in physical form, such as the position of a tree or the way the sky appears to change from one place to another.\n\nThe sky is often described as a reflection of a deep, distinct, and infinite, all that lies within it. This phenomenon can be observed in physical phenomena such as"
+        }
+      ],
+      [
+        {
+          "user": "What is the difference between a planet and a star?",
+          "assistant": "A planet and a star are two different types of stars that play a crucial role in the universe. A star is a planet that is primarily composed of hydrogen, helium, and helium, while a star is composed of hydrogen and helium. A star is a small, light-years away from Earth, while a star is much smaller and is composed mostly of hydrogen and helium.\n\nOn the other hand, a star is a small, large, orbits part of space where the sun is not actively charged, making it difficult for the planet to support life on its own. A star is a short, flat planet that is much larger than our own, and it is usually located in a region of space where there are no light energy in the atmosphere.\n\nIn"
+        }
+      ],
+      [
+        {
+          "user": "Give me three practical tips for staying healthy and sleeping well.",
+          "assistant": "1. Eat a balanced diet: Aim for 7-8 hours of sleep each night, including a balanced diet that includes plenty of fruits and vegetables. Ensure you get enough sleep each night to support your physical and mental health.\n\n2. Limit alcohol intake: Physical activity can be beneficial for both physical and mental health, as it can reduce the risk of chronic diseases such as heart disease, diabetes, and obesity. Regular exercise can also improve your mood and energy levels, which can help you feel more alert and energized throughout the day.\n\n3. Eat a healthy diet: Aim for whole foods like fruits, vegetables, lean proteins, and whole grains in the morning. Avoid processed snacks, processed foods, and sugary drinks, as they can quickly consume them"
+        }
+      ],
+      [
+        {
+          "user": "Write a short story about a brave little robot who learns to paint.",
+          "assistant": "Once upon a time, in the small village of Gorilla, there was a little robot named Gorilla. He was an ancient and adventurous creature who loved to explore and learn new things. One day, he stumbled upon a strange object that he had never seen before. It was said to be the root of the problem and it was said to have been passed down from him by some kind of dragon.\n\nGorilla's curiosity only grew stronger as he walked through the trees, studying the different things in his home. He could see that something was not right for him, but it was a bit more magical than he had ever imagined. Gorilla was a brave and kind-hearted little robot who lived in peace with him.\n\nGorilla's heart sw"
+        }
+      ],
+      [
+        {
+          "user": "Hi, I want to start learning Python programming.",
+          "assistant": "Here's a simple function in Python that takes a list of strings and returns the corresponding string:\n\n```python\ndef get_string(strings):\n    return [s for s in strings if s.lower() in strings]\n```\n\nYou can use this function like this:\n\n```python\nprint(get_string(\"Hello, World!\"))  # Output: \"World\"\nprint(get_string(\"hello\"))  # Output: \"hello world\"\n```\n\nThis function works by comparing the length of the strings and their characters. If they are equal, it means \"Hello\", or \"World\" is a string, so it's not empty. If you want to handle case-insensitive strings (like lists or dictionaries), you can use"
+        },
+        {
+          "user": "What should I practice in my very first week?",
+          "assistant": "As an AI, I don't have physical abilities to train my skills. However, here are a few general tips to help you learn Python:\n\n1. **Use Python's built-in `len()` function**: This function takes in a list of strings as input and returns a tuple containing the first and last elements of each string. The `len()` function is useful for this purpose because it takes two parameters: one being the first and the second to the last.\n\n2. **Use list comprehension**: This function takes a list of strings as input, which allows you to create new strings by concatenating them with a comma or a space. It also uses a list comprehension to iterate over the string and access each element.\n\n3. **Use the `join`"
+        }
+      ]
+    ]
+  },
+  "total_wall_seconds": 29808.499812699854
+}
