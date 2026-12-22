@@ -1,0 +1,268 @@
+{
+  "config": {
+    "vocab_size": 16384,
+    "d_inv": 512,
+    "h_state": 640,
+    "n_heads": 10,
+    "n_field_heads": 8,
+    "field_key_dim": 64,
+    "field_val_dim": 64,
+    "chunk_size": 32,
+    "window": 64,
+    "mlp_x_dim": 10240,
+    "default_steps": 4,
+    "grad_checkpoint": false
+  },
+  "resumed_from": "runs\\small_llm_35m\\checkpoints\\pretrain_v2_final.pt",
+  "pretrain": {
+    "train_seconds": 33890.812904099,
+    "added_tokens_m": 507.904,
+    "cumulative_tokens_m": 1081.344,
+    "history": {
+      "step": [
+        0,
+        2000,
+        4000,
+        6000,
+        8000,
+        10000,
+        12000,
+        14000,
+        16000,
+        18000,
+        20000,
+        22000,
+        24000,
+        26000,
+        28000,
+        30000,
+        31000
+      ],
+      "cum_tokens_m": [
+        573.44,
+        606.2080000000001,
+        638.9760000000001,
+        671.744,
+        704.5120000000001,
+        737.2800000000001,
+        770.048,
+        802.816,
+        835.5840000000001,
+        868.3520000000001,
+        901.1200000000001,
+        933.888,
+        966.6560000000001,
+        999.424,
+        1032.192,
+        1064.96,
+        1081.344
+      ],
+      "train_loss": [
+        3.5033923864364622,
+        3.321707072377205,
+        3.2895812114179135,
+        3.259265867650509,
+        3.229968480974436,
+        3.2037561857402324,
+        3.182513209372759,
+        3.1520181141495707,
+        3.1257865022718905,
+        3.106970285862684,
+        3.083913700968027,
+        3.064545048594475,
+        3.0414813168644903,
+        3.0253946987986566,
+        3.0095617680251596,
+        3.00817436170578,
+        2.9986579103171827
+      ],
+      "val_fw_loss": [
+        3.5033923864364622,
+        3.6833982825279237,
+        3.677872347831726,
+        3.6717145085334777,
+        3.6531294345855714,
+        3.6359740614891054,
+        3.6147938847541807,
+        3.590868628025055,
+        3.574295699596405,
+        3.547747492790222,
+        3.52950257062912,
+        3.5067439913749694,
+        3.4901702046394347,
+        3.478590655326843,
+        3.469671535491943,
+        3.4616434216499328,
+        3.459040081501007
+      ],
+      "val_fw_ppl": [
+        33.2279831354531,
+        39.781352905086855,
+        39.56213001035512,
+        39.3192613121062,
+        38.59525859445831,
+        37.93878961881359,
+        37.14368925595383,
+        36.26556353381744,
+        35.669489930694276,
+        34.73498849039911,
+        34.10699757206057,
+        33.339537045718686,
+        32.791528501564905,
+        32.414007360925766,
+        32.126188398865125,
+        31.869308212451585,
+        31.78644946441345
+      ]
+    },
+    "fineweb_extrap": {
+      "512": {
+        "loss": 3.45346462726593,
+        "ppl": 31.60971870507556
+      },
+      "1024": {
+        "loss": 3.38380366563797,
+        "ppl": 29.482700442056355
+      },
+      "2048": {
+        "loss": 3.3486195653676987,
+        "ppl": 28.46341462803953
+      },
+      "4096": {
+        "loss": 3.3944366425275803,
+        "ppl": 29.7978618973898
+      }
+    },
+    "phi_off_1024": {
+      "loss": 4.033849284052849,
+      "ppl": 56.477892819525636
+    },
+    "phi_off_2048": {
+      "loss": 4.047843590378761,
+      "ppl": 57.27381797299265
+    }
+  },
+  "sft": {
+    "train_seconds": 7289.454232400283,
+    "total_chats": 128000,
+    "history": {
+      "step": [
+        500,
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000
+      ],
+      "chats_k": [
+        16.0,
+        32.0,
+        48.0,
+        64.0,
+        80.0,
+        96.0,
+        112.0,
+        128.0
+      ],
+      "train_loss": [
+        2.0173110636621714,
+        1.9668925194591285,
+        1.917881522849202,
+        1.8679726126044989,
+        1.8212509979903697,
+        1.7911963976919651,
+        1.7747203485444187,
+        1.7504900806844235
+      ],
+      "val_sft_loss": [
+        1.9057571329176426,
+        1.863331064581871,
+        1.8285749778151512,
+        1.786513738334179,
+        1.7497693113982677,
+        1.724747009575367,
+        1.707916360348463,
+        1.7000334821641445
+      ],
+      "val_sft_ppl": [
+        6.724497038774116,
+        6.445170331939965,
+        6.225009558273103,
+        5.968608023553274,
+        5.753275307871114,
+        5.61110129521178,
+        5.517453108068655,
+        5.474130674400621
+      ]
+    },
+    "samples": [
+      [
+        {
+          "user": "Hi! How are you doing today?",
+          "assistant": "today is a Friday morning. I'm currently in the morning, but I just need to check in on the morning. What time are you going to take your order?"
+        }
+      ],
+      [
+        {
+          "user": "Who are you and what can you help me with?",
+          "assistant": "I'm an AI assistant, I don't have personal experiences or preferences. However, I can provide you with some general insights and help you create a plan for your next project:\n\n1. **Business Title**: This section provides information about the company's mission, goals, and how you'll manage your marketing efforts.\n\n2. **Marketing and Advertising**: This section provides a comprehensive market analysis to understand your target audience, including their needs, preferences, and pain points.\n\n3. **Growth Rate**: This section covers the growth of your marketing team, including the growth of new products, services, and promotions.\n\n4. **Marketing and Pricing**: This section provides a detailed evaluation of your marketing strategy and how you can contribute to your brand's success.\n\n5. **Marketing and Advertising**: This section provides information on the company's current marketing strategies, including its target audience, their marketing efforts, and potential revenue streams.\n\n6. **Marketing and Advertising**: This section includes a detailed market analysis, including website traffic, social media engagement, and social media outreach.\n\n7. **Business Tools and Customization**: This section covers the development of your products and services, including sales, marketing, sales, and promotion strategies.\n\n8. **Marketing and Advertising**: This section includes social media advertising, email marketing, influencer partnerships, and email marketing to reach your target audience.\n\n9. **Marketing and Social Media**: This section provides information about the company's marketing efforts and its mission, values, and brand awareness.\n\n10. **Marketing and Advertising**: This section includes the following elements:"
+        }
+      ],
+      [
+        {
+          "user": "I'm feeling a bit tired after working all day. Any relaxing ideas?",
+          "assistant": "I'm so overwhelmed. It's completely normal to feel a bit overwhelmed, especially after working all day. As you've got a great morning of sleep, I can still feel the energy and calm your mind, but it's also important to acknowledge that it's okay to feel a bit tired or stuck.\n\nOne thing to consider is that you might need to make some adjustments to your daily routine. For example, you could try taking short breaks throughout the day, doing some light stretching or meditation, or simply doing some deep breathing exercises to help calm your mind and body. This will give you a good foundation for relaxation and stress relief.\n\nIt's also important to remember that everyone's different body type is unique, so it's essential to maintain a healthy work-life balance and make time for activities that bring you joy and fulfillment. Don't forget to take breaks and practice self-care outside of work to avoid burnout.\n\nLastly, consider seeking professional help from a therapist or counselor who can provide you with guidance on how to manage stress and anxiety in your daily life."
+        }
+      ],
+      [
+        {
+          "user": "Explain why the sky is blue in simple terms.",
+          "assistant": "The sky is blue in simple terms because it can be seen as a cloud, where the sun's rays are often visible and visible. This is why most people think of the sky as a green color, but not as a full moon or a star. This means that when the sun is blue, it is much brighter than the sun.\n\nOn the other hand, a full moon is one of light and dark because it's much shorter than the sun. This is why people think about sky as a full moon because it's blue because it's blue because it's warm and bright because it's so bright. When light is present in the sky, it's blue because it's blue because it's blue because it's now blue because it's blue because it's a bright and bright moon.\n\nIn essence, the sky is blue because it's visible because it's blue because it's in a way that makes it look different from the sun, because it's so much blue because it's blue because it's blue because it's visible because it's blue because it's a very thin and light moon. This is why people often think of sky as a full moon because it's clear because it's a full moon because it's visible because it's blue because it's so bright because it's white because it's blue because it's blue because it's orange because it's blue because it's blue because it's blue because it's blue because it's blue because it's blue because it's blue because it's blue because it's a full moon because it's blue because it's blue because it's blue because it's blue because it's so bright because it's blue because it's blue because it's blue because it's blue because it's blue because it's blue because"
+        }
+      ],
+      [
+        {
+          "user": "What is the difference between a planet and a star?",
+          "assistant": "A planet is a vast, irregularly shaped system with its own gravity and atmosphere. It's a massive object that is much larger than Earth and has a mass of about 1/3 of the size and weight of the Sun. It's also known as the \"massive black hole\" or \"dark disk,\" which is the largest, most massive object in the universe.\n\nOn the other hand, a star is a small, irregular object that has a mass of around 1/3 of the size and is much smaller than Earth's. It's known for its unique combination of gravitational lensing and radiation detectors that can detect and study the composition of these objects.\n\nThe difference between a planet and a star is that it has a mass that is much smaller than Earth, and its gravity is much smaller than Earth's, making it a much more visible object to study."
+        }
+      ],
+      [
+        {
+          "user": "What is photosynthesis and why is it important for life on Earth?",
+          "assistant": "Photosynthesis is a vital process that occurs in the Earth's internal environment, where sunlight is absorbed by plants and other living organisms. This process is essential for life on Earth as it provides oxygen, oxygen, and energy for life on Earth.\n\nIn Earth, photosynthesis is a vital process that occurs in the Earth's atmosphere, primarily due to the interaction of sunlight with other living organisms. This process is crucial for life on Earth as it is essential for life on Earth and plays a critical role in regulating the Earth's climate.\n\nPhotosynthesis is also important because it helps regulate the temperature of the planet by absorbing carbon dioxide and releasing oxygen. This process, known as photosynthesis, is essential for life on Earth, and it is crucial for life on Earth to function effectively.\n\nIn summary, photosynthesis plays a vital role in the Earth's ecosystem by absorbing carbon dioxide from the atmosphere, primarily from the sun and water. It is essential for life on Earth as it is crucial for life to exist on Earth."
+        }
+      ],
+      [
+        {
+          "user": "Give me three practical tips for staying healthy and sleeping well.",
+          "assistant": "1. Start with a consistent sleep schedule: Make sure to stay hydrated, take breaks throughout the day, and eat well.\n2. Engage in physical activity regularly: Eating a balanced diet rich in fruits, vegetables, whole grains, lean proteins, and healthy fats can help boost your body's natural immune system.\n3. Take breaks: Get enough rest and sleep to support your sleep. Aim for at least 30 minutes of rest in between, or do some light exercise during the morning, to help your body get moving and feel refreshed."
+        }
+      ],
+      [
+        {
+          "user": "Write a short story about a brave little robot who learns to paint.",
+          "assistant": "Once upon a time, there was a young robot named Felicia. She had always wanted to paint like a beautifully crafted robot for her, and she knew that her imagination could be applied to paint something new. She would spend hours experimenting with different colors and techniques, and soon, the little robot would start to see its beauty as a whole.\n\nAs she traveled further into the world of paint, Felicia felt an overwhelming sense of pride and wonder at her work. She spent hours experimenting with different colors, lighting, and even crafting each piece from scratch. Felicia's imagination began to take shape, and her imagination grew stronger.\n\nFelicia couldn't help but feel a sense of pride as she continued to paint. She was always ready for her challenge, and she knew that she wanted to paint something beautiful and an image that would truly inspire her.\n\nOne day, as Felicia was working on a new project called \"Pomodoro's Fleece.\" She had been working on the design for months, and the process involved a lot of hard work, including cleaning and shaping the paint.\n\nFelicia was a brilliant, but not-so-good robot, which she had never met before. She had been inspired by Felicia's work and her passion for painting was something she could never forget.\n\nFelicia continued to paint in her new home, learning about the world around her. As she worked on the projects, Felicia felt a sense of pride and accomplishment as she made it happen.\n\nIn the end, Felicia's determination to paint something beautiful and beautiful was just one thing \u2013 a"
+        }
+      ],
+      [
+        {
+          "user": "Write a Python function that checks whether a given word is a palindrome, and show an example.",
+          "assistant": "```python\ndef is_palindrome(word):\n    \"\"\"Check if a given word is a palindrome.\"\"\"\n\n    # Create an empty list to store the characters in the list\n    s = set()\n    \n    # Split the string into words\n    words = s.split(\" \")\n    \n    # Check if the character is equal to its reverse\n    return len(words) == len(s)\n```\n\nYou can use this function like this:\n\n```python\nprint(is_palindrome('A man, a plan, a canal: Panama'))  # True\nprint(is_palindrome('hello', 'world'))   # False\n```"
+        }
+      ],
+      [
+        {
+          "user": "Hi, I want to start learning Python programming.",
+          "assistant": "#!/bin/bash\n\ndef add_and_add(num1, num2):\n    num1 = num1\n    num2 = num2\n\n    # Function to add and add numbers\n    while num1 > 0:\n        num1 = num1\n        num2 = num2\n        num3 = num1\n\n        # Check if num1 is greater than num2\n        if num1 < num2:\n            num1 = num1\n            num2 = num2\n            num3 = num2\n\n    return num1, num2\n\n# main\nnum1 = int(input(\"Enter a number: \"))\nnum2 = int(input(\"Enter another number: \"))\nadd_and_add(num1, num2)"
+        },
+        {
+          "user": "What should I practice in my very first week?",
+          "assistant": "Starting in a first week can be challenging, but with time and practice, you'll find the right balance. Here's a general guide to help you get started:\n\n1. Start with a basic number of numbers: 1, 2, 3, 5, 7, 9, 10. \n2. Begin with a simple number system: (1, 2, 3, 4, 5)\n3. Begin with a smaller number (10), which is easier to read and understand.\n4. Start with a larger number (11) and add 1 to the result. This will give you a solid foundation for more complex calculations.\n5. Try adding and subtracting numbers: 2, 3, 5, 7, 9, 10, 11, 13, 15, 16, 17, 19, 20, 21, 23, 29, 31, 37, 37, 39, 41, 47, 53, 55, 56, 64, 89, 96\n\nFor example, if you have a number of numbers (5, 7, 9), add and subtract them: 10. This will give you the average of the numbers 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 17, 19, 23, 29, 31, 37, 39, 40, 41, 53, 59, 61, 67, 71, 72, 79, 83, 83, 85, 91, 91, 89, 90, 96, 96, 96, 97, 99."
+        }
+      ]
+    ]
+  },
+  "total_wall_seconds": 42799.01066819951
+}

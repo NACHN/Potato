@@ -1,0 +1,14 @@
+{
+  "vocab_size": 4096,
+  "d_inv": 384,
+  "h_state": 512,
+  "d_psi": 64,
+  "n_heads": 8,
+  "n_field_heads": 6,
+  "field_dim": 48,
+  "chunk_size": 32,
+  "window": 64,
+  "mlp_x_dim": 6336,
+  "default_steps": 4,
+  "grad_checkpoint": false
+}

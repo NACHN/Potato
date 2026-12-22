@@ -1,0 +1,247 @@
+{
+  "stage_a_mqar": {
+    "params": 1036452,
+    "non_emb": 1020068,
+    "train_seconds": 398.8666079994291,
+    "acc_by_k": {
+      "4": 0.76025390625,
+      "8": 0.585205078125,
+      "12": 0.4816080729166667,
+      "16": 0.4356689453125
+    },
+    "zero_w_k16": 0.0322265625,
+    "w_sv_mean": 0.27512991428375244,
+    "w_sv_std": 1.051995038986206,
+    "w_sv_p50": 0.02288936823606491
+  },
+  "stage_b_15m_tinystories": {
+    "config": {
+      "vocab_size": 4096,
+      "d_inv": 384,
+      "h_state": 512,
+      "d_psi": 64,
+      "n_heads": 8,
+      "n_field_heads": 6,
+      "field_dim": 48,
+      "chunk_size": 32,
+      "window": 64,
+      "mlp_x_dim": 6336,
+      "default_steps": 4,
+      "grad_checkpoint": false
+    },
+    "total_params": 15736206,
+    "non_emb_params": 14163342,
+    "bytes_per_token_4k_mb": 32.11,
+    "train_seconds": 729.86268880032,
+    "history": {
+      "step": [
+        400,
+        800,
+        1200,
+        1600
+      ],
+      "val_ppl_256": [
+        16.770173826538915,
+        11.301514548198162,
+        9.328759274070148,
+        8.641014931180091
+      ]
+    },
+    "extrap": {
+      "256": {
+        "loss": 2.1247420261303582,
+        "ppl": 8.370737777948513
+      },
+      "512": {
+        "loss": 2.1093261316418648,
+        "ppl": 8.242684928151355
+      },
+      "1024": {
+        "loss": 2.043459504842758,
+        "ppl": 7.71726097303608
+      }
+    },
+    "w_off_1024": {
+      "loss": 3.382561723391215,
+      "ppl": 29.446107358780463
+    },
+    "psi_off_1024": {
+      "loss": 2.1713960369428,
+      "ppl": 8.770519467383892
+    },
+    "diagnostics": {
+      "cka_psi_x": 0.3212239444255829,
+      "cka_psi_z": 0.17340087890625,
+      "psi_rms": 0.5049664974212646,
+      "w_sv_mean": 0.11750303208827972,
+      "w_sv_std": 0.3755228519439697,
+      "w_sv_p50": 0.000680132070556283,
+      "w_sv_p90": 0.27945461869239807
+    }
+  },
+  "stage_cd_35m_fineweb": {
+    "config": {
+      "vocab_size": 16384,
+      "d_inv": 512,
+      "h_state": 640,
+      "d_psi": 96,
+      "n_heads": 10,
+      "n_field_heads": 8,
+      "field_dim": 64,
+      "chunk_size": 32,
+      "window": 64,
+      "mlp_x_dim": 9856,
+      "default_steps": 4,
+      "grad_checkpoint": false
+    },
+    "total_params": 34952200,
+    "non_emb_params": 26563592,
+    "bytes_per_token_4k_mb": 70.82,
+    "pretrain_seconds": 28937.5762556009,
+    "pretrain_history": {
+      "step": [
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000,
+        9000,
+        10000
+      ],
+      "tokens_m": [
+        16.384,
+        32.768,
+        49.152,
+        65.536,
+        81.92,
+        98.304,
+        114.688,
+        131.072,
+        147.456,
+        163.84
+      ],
+      "train_loss": [
+        5.22516419416666,
+        3.908992836356163,
+        3.607744092643261,
+        3.443999354481697,
+        3.3294594890475273,
+        3.246294440686703,
+        3.1651625367701053,
+        3.105002252817154,
+        3.0691355295181273,
+        3.044899048238993
+      ],
+      "val_fw_loss": [
+        4.939350008964539,
+        4.504968452453613,
+        4.288646578788757,
+        4.164617967605591,
+        4.067363345623017,
+        3.990994620323181,
+        3.935119020938873,
+        3.8863418102264404,
+        3.8551673173904417,
+        3.836868071556091
+      ],
+      "val_fw_ppl": [
+        139.67942967001943,
+        90.46549003960743,
+        72.8677809314442,
+        64.36808705122354,
+        58.40277148382894,
+        54.108680201150435,
+        51.16823968617545,
+        48.73228809148646,
+        47.23651977133753,
+        46.37998792861894
+      ]
+    },
+    "fineweb_extrap": {
+      "512": {
+        "loss": 3.83579558134079,
+        "ppl": 46.330272509795186
+      },
+      "1024": {
+        "loss": 3.7588775753974915,
+        "ppl": 42.90024665269407
+      },
+      "2048": {
+        "loss": 3.7339065968990326,
+        "ppl": 41.84225009613788
+      },
+      "4096": {
+        "loss": 3.7711631506681442,
+        "ppl": 43.4305517434977
+      }
+    },
+    "w_off_1024": {
+      "loss": 4.863105297088623,
+      "ppl": 129.42548331276507
+    },
+    "w_off_2048": {
+      "loss": 4.848504930734634,
+      "ppl": 127.54955180881356
+    },
+    "psi_off_1024": {
+      "loss": 4.139402016997337,
+      "ppl": 62.76527765584969
+    },
+    "psi_off_2048": {
+      "loss": 4.128490522503853,
+      "ppl": 62.08413756059716
+    },
+    "diagnostics": {
+      "cka_psi_x": 0.49475303292274475,
+      "cka_psi_z": 0.25664836168289185,
+      "psi_rms": 0.6187704801559448,
+      "w_sv_mean": 0.18472100794315338,
+      "w_sv_std": 0.5293243527412415,
+      "w_sv_p50": 0.0012881159782409668,
+      "w_sv_p90": 0.5720088481903076
+    },
+    "sft_seconds": 8117.346220498905,
+    "sft_history": {
+      "step": [
+        600,
+        1200,
+        1800,
+        2400,
+        3000
+      ],
+      "val_sft_ppl": [
+        10.729743437702977,
+        9.859416372268775,
+        9.163688647440795,
+        8.678128509534613,
+        8.511320861461375
+      ]
+    },
+    "samples": [
+      {
+        "user": "Who are you and what can you help me with?",
+        "assistant": "I'm an AI, I don't have the ability to provide me with information about a specific subject or subject. My primary function is to assist you in analyzing and interpreting data. Can you please provide me with more details about a particular topic or issue?"
+      },
+      {
+        "user": "I'm feeling a bit tired after working all day. Any relaxing ideas?",
+        "assistant": "I'm so sorry to hear that you're feeling rested. It's completely normal to feel sleep, but it can also be a sign of a general stress disorder. Have you tried adjusting your bedtime? Is there anything specific you're aware of or what's been on your mind lately?"
+      },
+      {
+        "user": "Explain why the sky is blue in simple terms.",
+        "assistant": "The sky is blue because it has a orange and purple on its surface. The sky is blue because of the sun's blue, which we see on Earth. This is why blue is an important part of the universe, as it has a blue area where the sun can't be seen or heard. It's also known as the equilateral triangle, and because it's the blue color of all objects in our solar system, it's the blue of all other colors that we see.\n\nIn essence, the blue color of the blue is just one example of how the sky has a blue on its surface. It's also known as the blue color of the sun because it can be seen from all sides of the sky. As a result, our understanding of the blue sky is only being referred"
+      },
+      {
+        "user": "Give me three practical tips for staying healthy and sleeping well.",
+        "assistant": "1. **Fat some healthy habits**: Make sure your body has plenty of nutrients and rest, and try to sleep well in a deep, dry place. Avoiding too much meat can lead to fatigue, decreased energy levels, and poor sleep quality.\n\n2. **Eat a balanced diet**: Aim for at least 30 minutes of moderate-intensity workouts per day, and have plenty of fruits and vegetables for optimal health. Avoid processed foods like fruits, vegetables, whole grains, and lean proteins.\n\n3. **Take aim to see if you need any help with weight management or if you have any dietary restrictions or health conditions. Ensure you're getting enough rest, eat well in the morning, and engage in regular physical activity.\n\n4. **Get"
+      },
+      {
+        "user": "Write a short story about a brave little robot who learns to paint.",
+        "assistant": "Once upon a time, there was a little robot named Robby. He was very enchanted by the way his robot could be. One day, while exploring the world around him, he heard strange noises coming from the ground. It was a loud noise that seemed to be moving in a windy night. \n\nRobby was scared and quickly ran away as fast as he could. He tried to escape, but his friends caught him. They began to argue about what to do, and then they decided to take a break from the noise and see what it was. \n\nWhen they heard that Robby's voice said, \"Robby! I've been playing for months!\" But this is not the same as before. He just looked around, but he could hear a"
+      }
+    ]
+  },
+  "total_wall_hours": 10.62
+}

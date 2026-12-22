@@ -1,0 +1,17 @@
+{
+  "vocab_size": 16384,
+  "d_inv": 512,
+  "h_state": 640,
+  "d_psi": 96,
+  "n_psi_heads": 4,
+  "n_heads": 10,
+  "n_field_heads": 8,
+  "field_dim": 64,
+  "chunk_size": 64,
+  "window": 64,
+  "mlp_x_dim": 9856,
+  "default_steps": 4,
+  "grad_checkpoint": false,
+  "stiefel_every": 1,
+  "alpha_mode": "none"
+}

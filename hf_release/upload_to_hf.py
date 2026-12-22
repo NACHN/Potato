@@ -1,4 +1,4 @@
-"""One-command uploader to publish Potato-35M weights & model card to Hugging Face Hub.
+"""One-command uploader to publish Potato-35M (v2.0 1.08B + v3.1 Dual-Field) to Hugging Face Hub.
 
 Usage:
   1. Log in once:  hf auth login   (or set HF_TOKEN env var)
@@ -22,27 +22,35 @@ def main() -> None:
 
     root = Path(__file__).resolve().parent.parent
     hf_dir = root / "hf_release"
-    ckpt_dir = root / "runs" / "small_llm_35m" / "checkpoints"
+    ckpt_v2 = root / "runs" / "small_llm_35m" / "checkpoints"
+    ckpt_v31 = root / "runs" / "v31_35m_fineweb" / "checkpoints"
 
-    # Refresh code/config/license/tokenizer inside hf_release/
+    # Refresh code, configs, license, tokenizer, and paper PDF inside hf_release/
     shutil.copy2(root / "LICENSE", hf_dir / "LICENSE")
     shutil.copy2(root / "modeling_potato.py", hf_dir / "modeling_potato.py")
+    shutil.copy2(root / "causal_pfd_v3_fast.py", hf_dir / "causal_pfd_v3_fast.py")
     shutil.copy2(root / "runs" / "small_llm_35m" / "config.json", hf_dir / "config.json")
+    if (root / "runs" / "v31_35m_fineweb" / "config.json").exists():
+        shutil.copy2(root / "runs" / "v31_35m_fineweb" / "config.json", hf_dir / "config_v31.json")
     shutil.copy2(root / "data" / "small_llm" / "tokenizer.json", hf_dir / "tokenizer.json")
-    if (root / "paper" / "main.pdf").exists():
-        shutil.copy2(root / "paper" / "main.pdf", hf_dir / "On_the_Interaction_of_Tokens_in_a_Dynamic_Field.pdf")
+    paper_pdf = root / "paper" / "main_v31.pdf"
+    if not paper_pdf.exists():
+        paper_pdf = root / "paper" / "main.pdf"
+    if paper_pdf.exists():
+        shutil.copy2(paper_pdf, hf_dir / "On_the_Interaction_of_Tokens_in_a_Dynamic_Field.pdf")
 
     api = HfApi()
     me = api.whoami()
     print(f"Authenticated on Hugging Face as: {me.get('name', me)}")
     api.create_repo(repo_id=args.repo_id, repo_type="model", private=args.private, exist_ok=True)
 
-    # Upload lightweight model card, code, tokenizer, config, paper PDF
     for fname in [
         "README.md",
         "LICENSE",
         "modeling_potato.py",
+        "causal_pfd_v3_fast.py",
         "config.json",
+        "config_v31.json",
         "tokenizer.json",
         "On_the_Interaction_of_Tokens_in_a_Dynamic_Field.pdf",
     ]:
@@ -51,18 +59,22 @@ def main() -> None:
             print(f"Uploading {fname}...")
             api.upload_file(path_or_fileobj=str(fpath), path_in_repo=fname, repo_id=args.repo_id, repo_type="model")
 
-    # Upload checkpoints (automatically picking chat_v3_final.pt if SFT finished, else chat_final.pt)
     uploads = []
-    if (ckpt_dir / "pretrain_v3_final.pt").exists():
-        uploads.append((ckpt_dir / "pretrain_v3_final.pt", "pretrain_v3_1b.pt"))
-    if (ckpt_dir / "pretrain_v2_final.pt").exists():
-        uploads.append((ckpt_dir / "pretrain_v2_final.pt", "pretrain_v2_573m.pt"))
-    if (ckpt_dir / "chat_v3_final.pt").exists():
-        uploads.append((ckpt_dir / "chat_v3_final.pt", "chat_final.pt"))
-        print("Detected completed v3 (1.08B + 1024-len SFT) checkpoint: chat_v3_final.pt -> chat_final.pt!")
-    elif (ckpt_dir / "chat_final.pt").exists():
-        uploads.append((ckpt_dir / "chat_final.pt", "chat_final.pt"))
-        print("Uploading current chat_final.pt (re-run this script once v3 SFT completes to update chat_final.pt).")
+    # Potato v3.1 Dual-Field checkpoints
+    if (ckpt_v31 / "pretrain_v31_final.pt").exists():
+        uploads.append((ckpt_v31 / "pretrain_v31_final.pt", "pretrain_v31_164m.pt"))
+    if (ckpt_v31 / "chat_v31_final.pt").exists():
+        uploads.append((ckpt_v31 / "chat_v31_final.pt", "chat_v31_final.pt"))
+    elif (ckpt_v31 / "chat_v31_latest.pt").exists():
+        uploads.append((ckpt_v31 / "chat_v31_latest.pt", "chat_v31_latest.pt"))
+
+    # Potato v2.0 1.08B checkpoints
+    if (ckpt_v2 / "pretrain_v3_final.pt").exists():
+        uploads.append((ckpt_v2 / "pretrain_v3_final.pt", "pretrain_v2_1b.pt"))
+    if (ckpt_v2 / "chat_v3_final.pt").exists():
+        uploads.append((ckpt_v2 / "chat_v3_final.pt", "chat_final.pt"))
+    elif (ckpt_v2 / "chat_final.pt").exists():
+        uploads.append((ckpt_v2 / "chat_final.pt", "chat_final.pt"))
 
     for src, dst in uploads:
         print(f"Uploading {src.name} -> {dst} ({src.stat().st_size / 1e6:.1f} MB)...")

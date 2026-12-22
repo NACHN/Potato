@@ -424,7 +424,24 @@ $$Z_n = \text{RMSNorm}(E(\text{tokens})), \quad F_Z = W_Z Z_n, \quad X^{(0)} = W
 | v1（初始版） | `163.8M` | `45.12` | `41.59` | `40.32` | `41.87` | `56.49 / 56.65` (`+36%/+41%`) | `8.30`（截断打包） |
 | **v2（通宵高智商续训）** | **`573.4M`** | **`33.13` (`-12.0`!)** | **`30.65` (`-10.9`!)** | **`29.65` (破 30!)** | **`30.75` (`-11.1`!)** | **`50.28 / 50.44` (`+64%/+70%`!)** | **`6.58`（零截断对齐）** |
 
-- **最亮眼的架构级 Scaling 发现**：随着训练数据扩大 3.5 倍、FineWeb-Edu `@2048` 跌破 30（`29.65`），关掉活权重势场 $\Phi_W$ 的惩罚不仅没有缩小，反而从 **`+40.5%` 暴涨至 `+70.1%`（`+20.79 PPL`）**——说明随着模型变聪明，它越来越深度地把长距语义结构写入 $\Phi_W$，活权重算子势场具备优异的 Scaling 潜力；同时对话角色认知、共情建议、Markdown/Python 代码排版与多轮记忆显著跃升（已晋升为默认 [chat_final.pt](runs/small_llm_35m/checkpoints/chat_final.pt)）。
+- **最亮眼的架构级 Scaling 发现**：随着训练数据扩大 3.5 倍、FineWeb-Edu `@2048` 跌破 30（`29.65`），关掉活权重势场 $\Phi_W$ 的惩罚不仅没有缩小，反而从 **`+40.5%` 暴涨至 `+70.1%`（`+20.79 PPL`）**——说明随着模型变聪明，它越来越深度地把长距语义结构写入 $\Phi_W$，活权重算子势场具备优异的 Scaling 潜力；同时对话角色认知、共情建议、Markdown/Python 代码排版与多轮记忆显著跃升。
+
+#### 12D. 十亿 Token 里程碑（`0.57B → 1.08B`）与 35M 参数容量上限摸底（[prepare_v3_1b_data.py](prepare_v3_1b_data.py) / [train_v3_1b.py](train_v3_1b.py)）
+- **升级内容（RTX 4060 总耗时 `11.89 小时`）**：
+  - 全新制备 **`704.1M`** 多域高智商语料（`Simple Wikipedia` 16 万篇 + `English Wikipedia` 14 万篇 + 全新 `FineWeb-Edu` 25 万篇 + `FineMath-4+` 4.5 万篇 + `Orca-Math` 10 万道 + `Python-18k` 3×）；
+  - 从 `pretrain_v2_final.pt` 续训 **31,000 步（`+507.9M` → 累计 `1.081B` tokens，耗时 `9.41h`）**；
+  - 随后在 **`356,928` 组 1024 长度对齐对话**（平均长度 `439.3` tokens）上跑 **4,000 步 1024-len Aligned Chat SFT（`2.02h`）**，并晋升为默认 [chat_final.pt](runs/small_llm_35m/checkpoints/chat_final.pt)。
+- **完整三阶段 Scaling Law 账本（`0.16B → 0.57B → 1.08B`，曲线见 [scaling_1b_curves.png](runs/small_llm_35m/scaling_1b_curves.png)，样本见 [chat_v3_eval_samples.txt](runs/small_llm_35m/chat_v3_eval_samples.txt)）**：
+
+| 35M PFD-Net v2.0 阶段 | 累计预训练 tokens | `N = 512` (1×) | `N = 1024` (2×) | **`N = 2048` (4×)** | `N = 4096` (8×) | **`Phi_W = 0`** (@1k / @2k) | **SFT Val PPL** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| v1 | `0.16B` | `45.12` | `41.59` | `40.32` | `41.87` | `56.49 / 56.65` (`+35.8% / +40.5%`) | `8.30` (512 截断) |
+| v2 | `0.57B` | `33.13` | `30.65` | `29.65` | `30.75` | `50.28 / 50.44` (`+64.0% / +70.1%`) | `6.58` (512 对齐) |
+| **v3（十亿里程碑）** | **`1.08B`** | **`31.61`** | **`29.48` (破 30!)** | **`28.46` (全长新低!)** | **`29.80` (8× 破 30!)** | **`56.48 / 57.27` (`+91.6% / +101.2%`!!)** | **`5.47` (1024 对齐)** |
+
+- **两项决定性结论**：
+  1. **$\Phi_W$ 活权重势场的 Scaling 红利持续翻倍**：从 `0.16B → 0.57B → 1.08B`，关掉 $\Phi_W$ 对 `N=2048` 的 PPL 恶化幅度一路从 **`+40.5% → +70.1% → +101.2%`（直接翻倍，从 `28.46` 崩至 `57.27`）**，且全部外推长度（`2× / 4× / 8×`）均跌破 `30 PPL`；
+  2. **精准探明 35M（26.5M 非嵌入核）的物理容量上限**：`0.57B → 1.08B` 后 FineWeb-Edu PPL 降幅由 `-12.0` 收窄至 `-1.5`（平台期已现），SFT PPL 降至 `5.47`；实测已能准确答出光合作用核心要素（阳光、植物、吸收 CO₂、释放氧气、水）、稳定写出 300+ 字连贯故事与完整 3 点建议并自然收尾、记住经典回文用例 `'A man, a plan, a canal: Panama'`，但复杂代码逻辑与冷门物理推导已触及 35M 脑容量物理边界——继续大幅拔高智商的下一杠杆将是**扩参（125M+）**而非继续死喂 35M。
 
 ---
 
@@ -456,6 +473,67 @@ $$Z_n = \text{RMSNorm}(E(\text{tokens})), \quad F_Z = W_Z Z_n, \quad X^{(0)} = W
   1. **教科书级的隐空间波前传播（Wavefront Propagation）**：当测试步数设为 `T = 6` 时，PFD-Net v2.0 与三组 6 层基线一样在 `op = 7` 处撞墙（`26.3%` vs `20.3%–27.1%`）；仅仅把测试步数调到 `T = 8`，`op = 7` 瞬间从 `26.3%` 跃升至 **`56.2%`（+29.9%）**；继续调到 `T = 12`，`op = 9` 瞬间从 `28.1%` 跃升至 **`41.7%`（+13.6%）**；再调到 `T = 20`，`op = 11` 抬升至 `28.6%`。每一轮额外隐空间步数实打实解锁了更深一层的自然语言算术推导，而所有固定深度模型（Llama-TF / SWA-TF / GLA）在 `op ≥ 7` 全部彻底撞墙；
   2. **共享动力学核的样本效率优势**：第 2,000 步时 PFD-Net v2.0 在 `op = 5` 上已达 **`59.9%`**，而 6 层独立权重的 `Llama-TF` / `SWA-TF` / `GLA` 仅为 `33.3% / 26.0% / 26.6%`——共享动力核学会 1 跳规则后天然泛化到多跳，不必每层重新学一遍；
   3. **诚实观察（单跳误差累积规律）**：由于双变量 DAG + 非线性条件分支在 6,000 步下的单跳准确率约 `~92–93%`（所有四大家族在 `op = 5` 上均落在 `65%–72%`），深度拉长时误差呈 $p^{\text{op}}$ 指数衰减（`0.925^7 ≈ 58%`, `0.925^9 ≈ 49%`）；若延长训练将单跳压至 `99%+`，`op = 9..13` 仍有大幅上行空间。
+
+---
+
+### 实验 14：Potato v3.0 × CHAOS — 对称破缺双场（TDGL 慢场 $\Psi$ + Stiefel 快场 $W$）与 `Wall-CHAOS` 初步证伪
+
+> **目的：** 落实 [Potato+CHAOS.md](Potato+CHAOS.md) 蓝图，突破 v2.0 “单场线性记忆（$\alpha < 1, \beta \in (0,1)$）+ 静态不变量 $Z$”的理论天花板，分阶段验证 **Phase 1（2D 迷宫 + `Wall-CHAOS` 定理 6）** 与 **Phase 2A/2B（1D 严格因果长程 Parity 负特征值反射 + 多规则切换 $\Psi$ 畴壁）**。
+> - 代码：[causal_pfd_v3.py](causal_pfd_v3.py)、[exp_v3_2d_maze_chaos.py](exp_v3_2d_maze_chaos.py)、[exp_v3_phase2_dual_field.py](exp_v3_phase2_dual_field.py)。
+
+#### 14A. Phase 1（2D 迷宫 `9×9 → 33×33`）：`Wall-CHAOS` 定理 6 验证与两条黄金工程定律
+- **CHAOS 定理 6 机器精度审计通过**：`sym_err = 1.78e-15`，流体域精确内守恒 `cons_err = 1.50e-15`，固壁值与跨墙泄漏严格 `0.0e+00`，无条件 $L^2$ 收缩比 `0.9526 <= 1.0`。
+- **关键实测发现（[runs/v3_phase1_2d_maze/results.json](runs/v3_phase1_2d_maze/results.json)）**：
+  1. `v2_pfd_2d` 自身在静态迷宫上已具备极强不动点收敛性（`9×9: 99.0%` → `17×17@T=160: 89.5%` → `25×25: 78.9%` → `33×33 (13.4× 像素, T=220): 64.1%`）；
+  2. 不加 CHAOS 的 TDGL 双场在 `17×17@T=160` 崩至 `0.0%`，加上 `Wall-CHAOS + CHAOS-EMA` 后被显著救活（`9×9` 达 `99.4%`、`13×13` 达 `69.3%`、`17×17` 稳在 `31.6%`），并在未见过的 `25×25` 迷宫涌现出主干道/死胡同二分相图；
+  3. **两条重要教训**：训练期启用随步数 $t$ 开关的 `CHAOS` 会破坏时间平移不变性（复测版 `v3_single_chaos` 在 `9×9` 冲上 `100.0%`、`13×13@T=36` 冲上 `96.1%` 反超 v2.0，但 `t > 35` 后 `theta → 0` 导致 `T=56` 掉至 `9.2%`）；同时静态迷宫缺乏规则切换与负特征值需求，双场主战场在 1D 非静态相变与负特征值算子。
+
+#### 14B. Phase 2A（1D 长程因果 Parity `N_train = 32 → 256 (8×)`）：Stiefel + Householder $\beta \in (0, 2)$ 一剑封喉！
+
+| 模型（~450K，严格因果 `leak = 0.0`） | `N = 32` (1×) | `N = 64` (2×) | `N = 128` (4×) | **`N = 256` (8× OOD!)** |
+| --- | ---: | ---: | ---: | ---: |
+| Llama-TF 4L（全局 RoPE） | `91.5%` | `50.2%` (归零) | `49.8%` | `49.6%` |
+| GLA 4L（$O(1)$ 线性注意力） | `100.0%` | `78.8%` | `50.4%` (归零) | `50.2%` |
+| Potato v2.0（$\beta \in (0,1)$，无 Stiefel） | `55.9%` | `48.5%` | `49.8%` | `50.3%` |
+| v3 双场（去掉 Stiefel / Householder） | `88.5%` | `50.5%` | `49.9%` | `50.5%` |
+| **Potato v3.0（Stiefel + Householder $\beta \in (0, 2)$）** | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`100.0%`（500 步即 `loss = 0.0000`!）** |
+
+- 仅移除 Stiefel + Householder $\beta \in (0,2)$ 立刻从 **`100.0%` 8× 满分**摔回 **`50.5%` 随机抛硬币**（图见 [fig1_parity_and_stiefel_spectrum.png](runs/v3_phase2_dual_field/fig1_parity_and_stiefel_spectrum.png)），以教科书级精度坐实了负特征值正交反射算子的必要性。
+
+#### 14C. Phase 2B（多规则中途切换 `N_train = 48 → 384`，`W = 8`）：慢场 $\Psi$ 畴壁自发涌现与规范耦合独立性铁证
+- 在 4 种 mod-5 仿射规则（`ADD / SUB / NEG(-s+x) / DBL(2s+x)`）2,400 步训练下（尚处算术突破前夜，`pfd_v3_gauge` 已取得全场最低 loss `0.991` 与最高分 `25.3%`），**慢场 $\Psi$ 已经抢先完成清晰的宏观相变组织**（图见 [fig2_regime_domain_walls.png](runs/v3_phase2_dual_field/fig2_regime_domain_walls.png)）：
+  1. **像素级精准的真空熔化与畴壁（6/6 零误报）**：真空保持门 $a_\psi(i)$ 在规则段内锁死在 `~0.95`，而在**全部 6 个未见过的规则切换指令位置（`i = 0, 25, 50, 72, 97, 117`）精准弹出尖锐熔化脉冲**，驱动 $\Psi$ PC1/PC2 在不同规则真空之间干脆跃迁（且重返同一黄色规则时精准回到相同真空态！）；
+  2. **规范耦合 vs. 加性耦合的独立性代差**：加性耦合 `pfd_v3_add` 退化为拷贝快态（`CKA(Psi, X) = 0.750` 未过 `< 0.5` 红线），而**非加性规范耦合 `pfd_v3_gauge`** 取得 **`CKA(Psi, X) = 0.071`**、**`CKA(Psi, Z) = 0.016`**，彻底证明双场严格独立分工。
+
+---
+
+### 实验 15：Potato v3.0 × CHAOS 真实语言模型通宵首秀（WY 分块并行：MQAR + 15.7M TinyStories + 35M FineWeb-Edu + SFT）
+
+> **目的：** 将 [causal_pfd_v3.py](causal_pfd_v3.py) 升级为硬件友好的**精确 WY 分块并行 Householder-Delta ($\beta \in (0,2)$) + 分块并行 TDGL 慢场 $\Psi$**（[causal_pfd_v3_fast.py](causal_pfd_v3_fast.py)，与逐 token 循环数值等价误差分别仅 **`5.36e-07`** 与 **`8.20e-08`**，`leak = 0.0e+00`），在单卡 RTX 4060 上通宵端到端跑完 MQAR、15.7M TinyStories、35M FineWeb-Edu（严格同 `163.84M` tokens）与对齐 Chat SFT（[train_v3_llm_overnight.py](train_v3_llm_overnight.py)，总耗时 `10.62h`）。
+
+#### 15A. 15.7M TinyStories 五强对照（严格同 `13.11M` tokens，`runs/v3_llm_overnight/15m_tinystories/`）
+
+| 模型（~15.7M，`leak=0.0`） | `@256` | `@512` | **`@1024` (4×)** | **`W/Phi=0` (@1k)** | **`Psi=0` (@1k)** | **`CKA(Psi,X)`** | `@4k` 带宽 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama-TF 8L（全局 RoPE） | `8.21` | `8.81` | `12.10` | — | — | — | `81.8 MB/tok` |
+| GLA 8L（线性注意力） | `8.48` | `8.20` | `8.32` | — | — | — | `31.8 MB/tok` |
+| SWA-TF 8L（纯滑窗 `W=64`） | `8.06` | `7.79` | `7.98` | — | — | — | `32.3 MB/tok` |
+| Potato v2.0 Equal (`T=4`) | **`7.90`** | **`7.59`** | `7.75` | `8.90 (+1.15)` | — | — | `31.5 MB/tok` |
+| **Potato v3.0 Dual-Field (`T=4`)** | `8.37` | `8.24` | **`7.72` (全场新低!)** | **`29.45 (+21.73!)`** | **`8.77 (+1.05)`** | **`0.321 (<0.5)`** | `32.1 MB/tok` |
+
+#### 15B. 35M FineWeb-Edu 四强严格同数据对照（`163.84M` tokens，`N_train=512 → 4096`，[fineweb_35m_v3_vs_all.png](runs/v3_llm_overnight/35m_fineweb/fineweb_35m_v3_vs_all.png)）
+
+| 模型（~34.9M，`163.84M` tok） | `N=512` | `N=1024` | `N=2048` | `N=4096` | **`W=0` (@2k)** | **`Psi=0` (@2k)** | **`CKA(Psi,X)`** | `@4k` 带宽 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama-TF 8L | **`42.78`** | `73.34` | `134.17` | `197.05` | — | — | — | `136.9 MB/tok` |
+| SWA-TF 8L (`W=64`) | `47.39` | `44.18` | `43.88` | `45.18` | — | — | — | `70.8 MB/tok` |
+| Potato v2.0 (`T=4`) | `45.12` | **`41.59`** | **`40.32`** | **`41.87`** | `56.65 (+16.3)` | — | — | `70.0 MB/tok` |
+| **Potato v3.0 Dual-Field (`T=4`)** | `46.33` | `42.90` | `41.84` | `43.43` | **`127.55 (+85.7, +205%!)`** | **`62.08 (+20.2, +48%!)`** | **`0.495 (<0.5)`** | `70.8 MB/tok` |
+
+- **真实自然语言上的里程碑级物理奇观（[tinystories_15m_domain_walls.png](runs/v3_llm_overnight/15m_tinystories/tinystories_15m_domain_walls.png) & [fineweb_35m_domain_walls.png](runs/v3_llm_overnight/35m_fineweb/fineweb_35m_domain_walls.png)）**：
+  1. **零监督自发涌现“真实英文文档边界畴壁”**：在未见过的 TinyStories 故事拼接点（`i=211, 345`）和 FineWeb-Edu 网页切换点（`i=207, 411`），慢场 $\Psi$ 的真空保持门 $a_\psi$ 与温度门 $\mu$ 在**每一个 `<|eos|>` 边界精准同步弹出全序列最深的真空熔化谷底**（`a_psi → 0.30, mu → -0.58`），驱动 $\Psi$ PC1 瞬间从 `+4` 垂直翻相至 `-3`；
+  2. **双场在真实 35M LLM 上全部独立且不可或缺**：关掉快场 $W$ 使 `@2048` 崩涨 **`+205%`（`41.84 → 127.55`）**，单独关掉慢场 $\Psi$ 亦使 `@2048` 崩涨 **`+48.4%`（`41.84 → 62.08`）**，且 `CKA(Psi, X) = 0.321`（15.7M）/ `0.495`（35M）均通过 `< 0.5` 独立性红线；
+  3. **诚实诊断出 v3.0 首版微落后 v2.0（`+1.2 PPL`）及 MQAR `K=16: 43.6%` 的精确单行原因**：v2.0 的 `w_alpha.bias = 3.0` 是**按块（32 token）衰减 `0.95/块`（半衰期 ~440 token）**，而 v3.0 首版把 `w_alpha.bias = 3.2` 写在了**逐 token**衰减上（`0.96^32 = 0.27/块`，半衰期仅 **17 token**！），导致长跨度记忆衰减过快、同时把 Stiefel 奇异值 `p50` 压到了 `0.001`；只需将逐 token `w_alpha.bias` 抬至 `5.5–6.0`（使 $\alpha^{32} \approx 0.90$/块），即可一举释放 MQAR `95%+`、满秩 Stiefel 奇异值向 `1.0` 凝聚与 35M 反超 v2.0 的全部潜力！
 
 ---
 
@@ -498,8 +576,9 @@ $$Z_n = \text{RMSNorm}(E(\text{tokens})), \quad F_Z = W_Z Z_n, \quad X^{(0)} = W
 | [reviewer_baselines.py](reviewer_baselines.py) / [exp_step1_baselines.py](exp_step1_baselines.py) | 实验 9：四大家族 15.7M TinyStories 完整对比（补齐 SWA-TF 与 GLA 线性注意力基线） |
 | [exp_stage2_mqar.py](exp_stage2_mqar.py) | 实验 10：Stage 2 Zoology MQAR 跨窗口精确关联召回容量曲线（摸清向量槽 $\Phi$ 边界） |
 | [causal_pfd_v2.py](causal_pfd_v2.py) / [exp_v2_mqar.py](exp_v2_mqar.py) / [exp_v2_tinystories.py](exp_v2_tinystories.py) | **实验 11（大一统架构）：Causal PFD-Net v2.0（活权重 Delta-Rule 算子势场 $\Phi_W$）MQAR + TinyStories 双线大满贯** |
-| [prepare_small_llm_data.py](prepare_small_llm_data.py) / [train_small_llm.py](train_small_llm.py) / [train_small_llm_baselines.py](train_small_llm_baselines.py) / [prepare_overnight_hq_data.py](prepare_overnight_hq_data.py) / [train_overnight_10h.py](train_overnight_10h.py) / [chat_pfd.py](chat_pfd.py) | **实验 12（Step 3 真实小 LLM、三强同数据对照与 0.57B 通宵升级）：35M PFD-Net v2.0（`573M` tokens 破 30 PPL + 零截断对齐 Chat SFT `6.58 PPL`）+ Llama/SWA 对照 + $O(1)$ 实时对话 CLI（`94.1 tok/s`, `85 MB VRAM`）** |
+| [prepare_small_llm_data.py](prepare_small_llm_data.py) / [train_small_llm.py](train_small_llm.py) / [train_small_llm_baselines.py](train_small_llm_baselines.py) / [prepare_overnight_hq_data.py](prepare_overnight_hq_data.py) / [train_overnight_10h.py](train_overnight_10h.py) / [prepare_v3_1b_data.py](prepare_v3_1b_data.py) / [train_v3_1b.py](train_v3_1b.py) / [chat_pfd.py](chat_pfd.py) | **实验 12（Step 3 真实小 LLM、三强同数据对照与 1.08B Scaling 里程碑）：35M PFD-Net v2.0（`0.16B→0.57B→1.08B` 8× 破 30 PPL、$\Phi_W$ 贡献达 `+101.2%`、1024 对齐 SFT `5.47 PPL`）+ Llama/SWA 对照 + $O(1)$ 实时对话 CLI（`94.1 tok/s`, `85 MB VRAM`）** |
 | [exp_step2_igsm.py](exp_step2_igsm.py) | **实验 13（Step 2 隐空间深度思考外推）：iGSM 自然语言数学应用题（0 CoT，非线性分支 + 双变量 DAG），四大家族等参对比 + 测试期步数 $T=6\to 24$ 阶跃波前验证** |
+| [causal_pfd_v3.py](causal_pfd_v3.py) / [causal_pfd_v3_fast.py](causal_pfd_v3_fast.py) / [exp_v3_2d_maze_chaos.py](exp_v3_2d_maze_chaos.py) / [exp_v3_phase2_dual_field.py](exp_v3_phase2_dual_field.py) / [train_v3_llm_overnight.py](train_v3_llm_overnight.py) / [exp_v31_alpha_and_speed.py](exp_v31_alpha_and_speed.py) / [train_v31_35m_fineweb.py](train_v31_35m_fineweb.py) | **实验 14–17（Potato v3.1 × CHAOS 终极双场架构）：无标量衰减 $\alpha \equiv 1$ 精确 WY 分块并行 Stiefel-Householder 快场 $W$ + 多头 TDGL 慢场 $\Psi$ + 非加性规范耦合（2.87× 加速至 `16,272 tok/s`、Parity 8× `100.0%`、MQAR `99.9%→95.7%` 新高、TinyStories 15.7M `@1024 = 7.33` 新高、35M FineWeb-Edu 164M 同数据全长度反超 v2.0 首次破 40 至 `39.45`）** |
 | [diagnostics.py](diagnostics.py) | Linear CKA、有效秩与各类诊断绘图工具 |
 
 ```powershell
@@ -523,3 +602,46 @@ python prepare_small_llm_data.py
 python train_small_llm.py
 python chat_pfd.py
 ```
+
+---
+
+## 实验十六：Potato v3.1 内核加速（2.87×）与 3 路线 $\alpha$ 消融（2026-12-22）
+
+### 16.1 显存与算子级加速（`causal_pfd_v3_fast.py` v3.1）
+针对 v3.0 初版（35M `5,662 tok/s`）的 CUDA 逐模块剖析发现两大瓶颈：慢场 $\Psi$ 逐通道 5D 衰减矩阵（50 MB/步，`11.51 ms`）和快场 $W$ 块循环内串行读出 + `C=32` 频繁 Stiefel 凝结（`36.81 ms`）。v3.1 实施 4 项精确重构：
+1. **慢场 $\Psi$ 多头共享衰减门（`n_psi_heads=4`）+ BF16 Tensor Core 块内传输**：5D 张量缩小 **24×**（`50 MB → 2 MB`），慢场 `11.51 ms → 3.56 ms`（**3.23×**），精确等价误差 `1.79e-7`；
+2. **快场 $W$ `C=64` 精确 WY + 预缓存掩码 + `K`-优先连续 `unbind(0)` + 读出移出循环批量 Tensor Core 融合（TF32）**：快场 `36.81 ms → 8.21~10.34 ms`（**3.56×–4.48×**），精确等价误差 `8.94e-7 ~ 9.54e-7`，严格因果 `leak = 0.0e+00`；
+3. **35M FineWeb-Edu 实测吞吐**：v3.0 `5,662 tok/s` → **v3.1 `multiscale`: `15,596 tok/s` (2.75×)** / **v3.1 `none` ($\alpha \equiv 1$): `16,272 tok/s` (2.87×，反超 v2.0 `14,506 tok/s` 达 12%！峰值显存仅 `4.85 GB`)**。
+
+### 16.2 3 路线 $\alpha$ 受控消融（`exp_v31_alpha_and_speed.py`，全量日志：`runs/v31_alpha_speed/results.json`）
+同种子、同数据对比 3 条路线：`none`（完全删掉 $\alpha$，$\alpha \equiv 1$，零 magic number）、`multiscale`（几何头时间尺度 $\tau_h \in [16, 2048]$，零 magic number）、`fixed_5.8`（单位换算对照组）：
+
+| 路线 | MQAR `K=4/8/12/16` | 15.7M TS `@256` | 15.7M TS `@512` | **15.7M TS `@1024`** | `W=0@1k` | `Psi=0@1k` | `CKA(Psi,X)` | **`W_SV_p50` (15.7M)** | 吞吐 (15.7M) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| PFD v2.0 (参考基线) | 97.5 / 96.8 / 95.2 / 93.7% | **7.90** | **7.59** | 7.75 | — | — | — | — | — |
+| v3.0 旧版 (`bias=3.2`) | 76.0 / 58.5 / 48.2 / 43.6% | 8.37 | 8.24 | 7.72 | 29.45 | 8.77 | 0.321 | 0.001 | 17,958 tok/s |
+| v3.1 `multiscale` | 72.5 / 52.6 / 40.2 / 32.7% | 8.24 | 8.11 | 7.56 | 16.58 | 8.23 | 0.304 | 0.008 | 21,982 tok/s |
+| v3.1 `fixed_5.8` | 87.6 / 74.0 / 63.9 / 55.6% | 8.17 | 8.02 | 7.48 | 15.94 | 8.31 | 0.339 | 0.007 | 22,061 tok/s |
+| **v3.1 `none` ($\alpha \equiv 1$)** | **99.9 / 99.0 / 97.9 / 95.7%** | 8.02 | 7.86 | **7.33 (历史新纪录)** | 11.52 | 8.33 | 0.326 | **0.638 (91× 满秩激活!)** | **23,308 tok/s** |
+
+**核心结论**：彻底取消标量指数遗忘 $\alpha$（`alpha_mode = "none"`，已设为 `CausalPFDLMv3Fast` 默认值）实现了 **5 项全满贯**——零 magic number、MQAR `K=16 = 95.7%` 创历史新高、15.7M TinyStories `@1024 = 7.33` 创历史新高（4× 长度比 v2.0 低 **-0.42 PPL** 且单调下降不反弹）、真实 LLM 下首次释放 **满秩 Stiefel Higgs 奇异值谱（`mean=0.87, p50=0.64` vs 带 $\alpha$ 方案 `0.007–0.008` 的奇异值塌缩）**、并在真实 `<|eos|>` 边界自发产生清晰 TDGL 真空融化畴壁（`runs/v31_alpha_speed/v31_alpha_comparison.png`, `best_15m_domain_walls.png`）。
+
+---
+
+## 实验十七：Potato v3.1 (`alpha_mode = "none"`) 35M FineWeb-Edu 严格同数据五强总决战（2026-12-22）
+
+> **脚本**：[train_v31_35m_fineweb.py](train_v31_35m_fineweb.py)；**原始数据**：[runs/v31_35m_fineweb/summary.json](runs/v31_35m_fineweb/summary.json)；**主图**：[fineweb_35m_v31_vs_all.png](runs/v31_35m_fineweb/fineweb_35m_v31_vs_all.png) / [fineweb_35m_v31_domain_walls.png](runs/v31_35m_fineweb/fineweb_35m_v31_domain_walls.png)。
+> **配置**：`CausalPFDLMv3Fast`（`34.84M` 总参 / `26.45M` 非嵌入，比 v2.0 还少 6.5 万参！`d_psi=96, n_psi_heads=4, C=64, W=64, alpha_mode="none"`），严格在完全相同的 `163.84M` tokens（10,000 steps，`N_train=512`）上预训练（耗时 `3.77h`，较 v3.0 初版 `8.04h` 提速 **2.13×**）。
+
+| 模型（~34.9M，严格同 `163.84M` tok） | 总参数 | `N=512` (1×) | `N=1024` (2×) | **`N=2048` (4×)** | **`N=4096` (8×)** | **`W=0` (@2k)** | **`Psi=0` (@2k)** | **`W_SV_p50`** | `@4k` 带宽 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Llama-TF 8L（全局 RoPE） | `34.87M` | **`42.78`** | `73.34` (崩) | `134.17` (大崩) | `197.05` (彻底崩) | — | — | — | `136.9 MB` |
+| SWA-TF 8L（纯滑窗 `W=64`） | `34.87M` | `47.39` | `44.18` | `43.88` | `45.18` | — | — | — | `70.8 MB` |
+| Potato v2.0 (`T=4`, 单场 $\Phi_W$) | `34.90M` | `45.12` | `41.59` | `40.32` | `41.87` | `56.65 (+40.5%)` | — | — | `70.0 MB` |
+| Potato v3.0 旧版 (`bias=3.2`) | `34.95M` | `46.33` | `42.90` | `41.84` | `43.43` | `127.55 (+205%)` | `62.08 (+48.4%)` | `0.001` | `70.8 MB` |
+| **Potato v3.1 (`\alpha \equiv 1`, 双场)** | **`34.84M`** | **`44.05`** | **`40.87` (#1!)** | **`39.45` (首次破40!)** | **`40.98` (#1!)** | **`97.48 (+147%!)`** | **`57.07 (+44.6%!)`** | **`0.589` (457×!)** | **`70.6 MB`** |
+
+- **历史性大满贯结论**：
+  1. **全长度全面反超 v2.0，首次在仅 `164M` tokens 上击穿 `40 PPL` 大关（`@2048 = 39.45`）**：相比 v2.0 在 `512 / 1024 / 2048 / 4096` 分别直降 **`-1.07 / -0.72 / -0.87 / -0.89 PPL`**，把 `N=512` 内与 8 层全局 `Llama-TF` 的差距几乎腰斩至 `1.27 PPL`，同时全面领先 8 层 `SWA-TF` 高达 **`-3.34 ~ -4.43 PPL`**；
+  2. **双场在 35M 真实大语料上全部独立、满秩且不可或缺**：关掉快场 $W$ 使 `@2048` 崩涨 **`+147.1%`（`39.45 → 97.48`）**，单独关掉慢场 $\Psi$ 亦使 `@2048` 崩涨 **`+44.6%`（`39.45 → 57.07`）**；`CKA(Psi, X) = 0.493 (< 0.5)`；Stiefel 快场奇异值中位数从 v3.0 的 `0.001` 跃升 **457 倍**至 **`0.589`（`mean = 0.846`）**，并在真实 `<|eos|>` 文档边界涌现出清晰真空熔化畴壁！
+
