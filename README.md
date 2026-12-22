@@ -157,11 +157,14 @@ python bench_decode_throughput.py                        # Real GPU Decode Throu
 If you build on Potato or find this work useful, please cite:
 
 ```bibtex
-@article{dai2026potato,
-  title   = {On the Interaction of Tokens in a Dynamic Field},
-  author  = {Dai, Yuntao},
-  journal = {arXiv preprint},
-  year    = {2026}
+@misc{dai2026interactiontokensdynamicfield,
+      title={On the Interaction of Tokens in a Dynamic Field}, 
+      author={Yuntao Dai},
+      year={2026},
+      eprint={2612.34778},
+      archivePrefix={arXiv},
+      primaryClass={eess.SY},
+      url={https://arxiv.org/abs/2612.34778}, 
 }
 ```
 
