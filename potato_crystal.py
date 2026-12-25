@@ -31,6 +31,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from torch.utils.checkpoint import checkpoint as grad_ckpt
+
 from baseline_tf import RMSNorm, RotaryEmbedding, apply_rotary_pos_emb
 from causal_pfd_v13 import SinusoidalStepEmbed
 from causal_pfd_v3_fast import ChunkParallelTDGLSlowField, ChunkParallelWYStiefelField
@@ -38,6 +40,11 @@ from pfd_net import SwiGLUKernel
 
 
 VAC_ID = 256  # Vacuum Probe Particle ID (0..255 = real UTF-8 byte particles)
+BYTE_EOS = 0
+BYTE_USR = 1
+BYTE_AST = 2
+BYTE_END = 3
+INVALID_UTF8_BYTES = (0xC0, 0xC1, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA, 0xFB, 0xFC, 0xFD, 0xFE, 0xFF)
 
 
 class BlockHybridDirectAttn(nn.Module):
@@ -127,6 +134,7 @@ class CrystalPotatoLM(nn.Module):
         step_dim: int = 64,
         default_steps: int = 4,
         stiefel_every: int = 2,
+        grad_checkpoint: bool = False,
     ) -> None:
         super().__init__()
         self.n_real = n_real_particles
@@ -138,6 +146,7 @@ class CrystalPotatoLM(nn.Module):
         self.block_size = block_size
         self.ctx_window = ctx_window
         self.default_steps = default_steps
+        self.grad_checkpoint = grad_checkpoint
         self.barrier_scale = 1.0
 
         # Bare particle invariants: 0..255 = real UTF-8 particles, 256 = Vacuum Probe Particle Z_vac!
@@ -372,6 +381,67 @@ class CrystalPotatoLM(nn.Module):
         ctx_valid = valid_1d[: L - C + Wc].unfold(0, Wc, C).unsqueeze(0).expand(B, N_blk, Wc).reshape(B * N_blk, Wc)
         return ctx_xz, ctx_x, ctx_valid
 
+    def _crystal_step(
+        self,
+        t: int,
+        x_c: torch.Tensor,
+        psi_c: torch.Tensor,
+        x_p: torch.Tensor,
+        zn_c: torch.Tensor,
+        z_drive_c: torch.Tensor,
+        zn_p: torch.Tensor,
+        z_drive_p: torch.Tensor,
+        zero_w: bool,
+        zero_psi: bool,
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Single coupled clean + probe dual-field relaxation step (checkpoint-safe)."""
+        B = x_c.shape[0]
+        C = self.block_size
+        Be = x_p.shape[0]
+
+        # --- Clean Causal Stream Step t (collect exact block-incoming W_in, psi_in, prev_ctx!) ---
+        xn_c = self.norm_x(x_c)
+        xz_c = torch.cat([xn_c, zn_c], dim=-1)
+        psi_c_next, psi_in_b = self._clean_slow_with_block_starts(xz_c, psi_c)
+        psi_c_norm = self.norm_psi(psi_c_next) if not zero_psi else torch.zeros_like(psi_c_next)
+        f_w_c, W_in_b = self._clean_fast_with_block_starts(xz_c, psi_c_norm)
+        if zero_w:
+            f_w_c = torch.zeros_like(f_w_c)
+            W_in_b = torch.zeros_like(W_in_b)
+        f_pp_c = self.pp_attn.forward_clean_causal(xz_c, x_c)
+        ctx_xz, ctx_x, ctx_valid = self._gather_prev_block_ctx(xz_c, x_c)
+
+        # Update clean state for next step
+        x_c_next = self._apply_shared_dynamics(x_c, zn_c, z_drive_c, psi_c_norm, f_w_c, f_pp_c, t)
+
+        # --- Vacuum-Probe Crystallization Step t (EXACT SAME WEIGHTS, 100% Parallel across all blocks!) ---
+        xn_p = self.norm_x(x_p)
+        xz_p = torch.cat([xn_p, zn_p], dim=-1)
+
+        # Incoming clean Slow Field Psi_{<b} + lightweight intra-block TDGL relaxation
+        psi_p_in = psi_in_b.view(Be, 1, self.d_psi).expand(Be, C, self.d_psi)
+        if zero_psi:
+            psi_p_norm = torch.zeros_like(psi_p_in)
+        else:
+            sf = self.slow_field
+            hp = sf.norm_in(xz_p)
+            mu_p = 1.6 * torch.tanh(sf.w_mu(hp).float())
+            hsrc_p = 0.5 * torch.tanh(sf.w_src(hp).float())
+            lam_p = F.softplus(sf.log_lam.float()) + 0.6
+            eta_p = 0.22 * torch.sigmoid(sf.logit_eta.float())
+            pc = psi_p_in.float().clamp(-2.2, 2.2)
+            psi_p_rel = (psi_p_in.float() + eta_p * (self.barrier_scale * (mu_p * pc - lam_p * pc**3) + hsrc_p)).clamp(-2.5, 2.5).to(xz_p.dtype)
+            psi_p_norm = self.norm_psi(psi_p_rel)
+
+        # Read clean incoming Fast Field W_{<b} directly!
+        W_in_flat = W_in_b.view(Be, self.fast_field.n_heads, self.fast_field.head_dim, self.fast_field.head_dim)
+        f_w_p = torch.zeros_like(x_p) if zero_w else self._read_fast_field_from_W(xz_p, W_in_flat)
+
+        # Bidirectional intra-block F_PP + causal read to clean previous context!
+        f_pp_p = self.pp_attn.forward_probe_blocks(xz_p, x_p, ctx_xz, ctx_x, ctx_valid)
+        x_p_next = self._apply_shared_dynamics(x_p, zn_p, z_drive_p, psi_p_norm, f_w_p, f_pp_p, t)
+        return x_c_next, psi_c_next, x_p_next
+
     def forward_crystal(
         self,
         clean_tokens: torch.Tensor,       # [B, L] real bytes 0..255 (L divisible by block_size)
@@ -379,6 +449,7 @@ class CrystalPotatoLM(nn.Module):
         steps: Optional[int] = None,
         zero_w: bool = False,
         zero_psi: bool = False,
+        return_clean_psi: bool = False,
     ) -> Dict[str, torch.Tensor]:
         """Parallel block-causal clean encoding + block-bidirectional Vacuum-Probe Crystallization!"""
         T = self.default_steps if steps is None else steps
@@ -400,54 +471,28 @@ class CrystalPotatoLM(nn.Module):
         x_p = self.init_x(zn_p)
 
         prev_xp = x_p
+        use_ckpt = self.grad_checkpoint and self.training
         for t in range(T):
-            # --- Clean Causal Stream Step t (collect exact block-incoming W_in, psi_in, prev_ctx!) ---
-            xn_c = self.norm_x(x_c)
-            xz_c = torch.cat([xn_c, zn_c], dim=-1)
-            psi_c_next, psi_in_b = self._clean_slow_with_block_starts(xz_c, psi_c)
-            psi_c_norm = self.norm_psi(psi_c_next) if not zero_psi else torch.zeros_like(psi_c_next)
-            f_w_c, W_in_b = self._clean_fast_with_block_starts(xz_c, psi_c_norm)
-            if zero_w:
-                f_w_c = torch.zeros_like(f_w_c)
-                W_in_b = torch.zeros_like(W_in_b)
-            f_pp_c = self.pp_attn.forward_clean_causal(xz_c, x_c)
-            ctx_xz, ctx_x, ctx_valid = self._gather_prev_block_ctx(xz_c, x_c)
-
-            # Update clean state for next step
-            x_c = self._apply_shared_dynamics(x_c, zn_c, z_drive_c, psi_c_norm, f_w_c, f_pp_c, t)
-            psi_c = psi_c_next
-
-            # --- Vacuum-Probe Crystallization Step t (EXACT SAME WEIGHTS, 100% Parallel across all blocks!) ---
             prev_xp = x_p
-            xn_p = self.norm_x(x_p)
-            xz_p = torch.cat([xn_p, zn_p], dim=-1)
-
-            # Incoming clean Slow Field Psi_{<b} + lightweight intra-block TDGL relaxation
-            psi_p_in = psi_in_b.view(Be, 1, self.d_psi).expand(Be, C, self.d_psi)
-            if zero_psi:
-                psi_p_norm = torch.zeros_like(psi_p_in)
+            if use_ckpt:
+                x_c, psi_c, x_p = grad_ckpt(
+                    self._crystal_step, t, x_c, psi_c, x_p,
+                    zn_c, z_drive_c, zn_p, z_drive_p, zero_w, zero_psi,
+                    use_reentrant=False,
+                )
             else:
-                sf = self.slow_field
-                hp = sf.norm_in(xz_p)
-                mu_p = 1.6 * torch.tanh(sf.w_mu(hp).float())
-                hsrc_p = 0.5 * torch.tanh(sf.w_src(hp).float())
-                lam_p = F.softplus(sf.log_lam.float()) + 0.6
-                eta_p = 0.22 * torch.sigmoid(sf.logit_eta.float())
-                pc = psi_p_in.float().clamp(-2.2, 2.2)
-                psi_p_rel = (psi_p_in.float() + eta_p * (self.barrier_scale * (mu_p * pc - lam_p * pc**3) + hsrc_p)).clamp(-2.5, 2.5).to(xz_p.dtype)
-                psi_p_norm = self.norm_psi(psi_p_rel)
-
-            # Read clean incoming Fast Field W_{<b} directly!
-            W_in_flat = W_in_b.view(Be, self.fast_field.n_heads, self.fast_field.head_dim, self.fast_field.head_dim)
-            f_w_p = torch.zeros_like(x_p) if zero_w else self._read_fast_field_from_W(xz_p, W_in_flat)
-
-            # Bidirectional intra-block F_PP + causal read to clean previous context!
-            f_pp_p = self.pp_attn.forward_probe_blocks(xz_p, x_p, ctx_xz, ctx_x, ctx_valid)
-            x_p = self._apply_shared_dynamics(x_p, zn_p, z_drive_p, psi_p_norm, f_w_p, f_pp_p, t)
+                x_c, psi_c, x_p = self._crystal_step(
+                    t, x_c, psi_c, x_p,
+                    zn_c, z_drive_c, zn_p, z_drive_p, zero_w, zero_psi,
+                )
 
         logits_probe = self.boltzmann_readout(x_p.view(B, L, self.h_state))
         eq_loss = F.mse_loss(x_p, prev_xp)
-        return {"logits": logits_probe, "eq_loss": eq_loss}
+        out: Dict[str, torch.Tensor] = {"logits": logits_probe, "eq_loss": eq_loss}
+        if return_clean_psi:
+            out["psi_c"] = psi_c
+            out["x_c"] = x_c
+        return out
 
     def forward(
         self,
@@ -456,8 +501,12 @@ class CrystalPotatoLM(nn.Module):
         steps: Optional[int] = None,
         zero_w: bool = False,
         zero_psi: bool = False,
+        return_clean_psi: bool = False,
     ) -> Dict[str, torch.Tensor]:
-        return self.forward_crystal(clean_tokens, probe_tokens, steps=steps, zero_w=zero_w, zero_psi=zero_psi)
+        return self.forward_crystal(
+            clean_tokens, probe_tokens,
+            steps=steps, zero_w=zero_w, zero_psi=zero_psi, return_clean_psi=return_clean_psi,
+        )
 
     @torch.no_grad()
     def crystallize_generate(
@@ -550,6 +599,150 @@ class CrystalPotatoLM(nn.Module):
         out_bytes = ctx_ids[left_pad:]
         return bytes(out_bytes).decode("utf-8", errors="ignore"), traces
 
+    @torch.no_grad()
+    def crystallize_chat_reply(
+        self,
+        history_bytes: List[int],
+        max_blocks: int = 12,
+        nuc_steps_per_block: int = 12,
+        temperature: float = 0.70,
+        top_p: float = 0.90,
+        rep_penalty: float = 1.12,
+        utf8_coherent: bool = True,
+        ctx_limit: int = 768,
+        seed: int = 42,
+        record_trace: bool = False,
+    ) -> Tuple[str, List[List[str]]]:
+        """Pure-byte conversational crystallization with exact tail alignment (no left-pad distortion).
+
+        Expects `history_bytes` to end with `BYTE_AST (2)`. Any remainder `len % C` stays clean at the
+        front of the FIRST active block `[tail_bytes, VAC_ID, ...]` so probes read the exact user turn
+        ending bidirectionally via F_PP! Stops immediately when BYTE_END (3) or BYTE_EOS (0) crystallizes.
+        """
+        self.eval()
+        device = next(self.parameters()).device
+        g = torch.Generator(device=device).manual_seed(seed)
+        C = self.block_size
+        ctx_limit = max(C, (ctx_limit // C) * C)
+
+        n_full = len(history_bytes) // C
+        rem = len(history_bytes) % C
+        clean_hist = list(history_bytes[: n_full * C])
+        first_tail = list(history_bytes[n_full * C :])
+
+        # Build banned-byte mask (invalid UTF-8 lead/overlong + role hijack control bytes)
+        banned_ids = list(INVALID_UTF8_BYTES) + [BYTE_USR, BYTE_AST]
+        reply_bytes: List[int] = []
+        traces: List[List[str]] = []
+        stopped = False
+
+        for blk_idx in range(max_blocks):
+            if blk_idx == 0 and rem > 0:
+                cur_block = first_tail + [self.vac_id] * (C - rem)
+                active_start = rem
+            else:
+                cur_block = [self.vac_id] * C
+                active_start = 0
+
+            blk_trace: List[str] = []
+            if record_trace:
+                blk_trace.append("░" * (C - active_start))
+
+            n_vac_init = C - active_start
+            k_per_step = max(1, math.ceil(n_vac_init / max(1, nuc_steps_per_block)))
+            # Keep bounded block-aligned clean history
+            hist_slice = clean_hist[-ctx_limit:]
+            clean_in = torch.tensor([hist_slice + [0] * C], dtype=torch.long, device=device)
+
+            for s_idx in range(nuc_steps_per_block):
+                vac_positions = [i for i in range(active_start, C) if cur_block[i] == self.vac_id]
+                if not vac_positions:
+                    break
+                probe_in = torch.tensor([hist_slice + cur_block], dtype=torch.long, device=device)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                    lg = self.forward_crystal(clean_in, probe_in, steps=self.default_steps)["logits"][0, -C:].float()
+
+                # Mask invalid UTF-8 and role-hijack bytes (0x01 USER, 0x02 ASST)
+                lg[:, banned_ids] = -1e9
+
+                # Mild recent 6-byte n-gram repetition damping
+                recent = (reply_bytes + [b for b in cur_block[active_start:] if b != self.vac_id])[-6:]
+                if rep_penalty > 1.0 and recent:
+                    seen_b = set(recent)
+                    for sb in seen_b:
+                        if 0 <= sb < self.n_real and sb not in (BYTE_END, BYTE_EOS):
+                            val = lg[:, sb]
+                            lg[:, sb] = torch.where(val > 0, val / rep_penalty, val * rep_penalty)
+
+                cands = []
+                for pos in vac_positions:
+                    probs = F.softmax(lg[pos] / max(1e-4, temperature), dim=-1)
+                    sorted_p, sorted_idx = torch.sort(probs, descending=True)
+                    cdf = torch.cumsum(sorted_p, dim=-1)
+                    mask = (cdf - sorted_p) > top_p
+                    sorted_p[mask] = 0.0
+                    sorted_p /= sorted_p.sum().clamp(min=1e-9)
+                    pick = int(torch.multinomial(sorted_p, num_samples=1, generator=g).item())
+                    tok_v = int(sorted_idx[pick].item())
+                    conf = float(probs[tok_v].item())
+                    cands.append((conf, pos, tok_v))
+
+                # Physical Crystal Nucleation: lowest-energy (highest-confidence) probes solidify first
+                cands.sort(key=lambda x: x[0], reverse=True)
+                is_last = (s_idx == nuc_steps_per_block - 1)
+                n_fix = len(cands) if is_last else min(k_per_step, len(cands))
+
+                fixed_now = []
+                used_groups = set()
+                for _, pos, tok_v in cands:
+                    if len(fixed_now) >= n_fix:
+                        break
+                    if utf8_coherent and not is_last:
+                        grp = pos // 3
+                        if grp in used_groups and len(cands) > n_fix:
+                            continue
+                        used_groups.add(grp)
+                    cur_block[pos] = tok_v
+                    fixed_now.append(pos)
+                if not fixed_now and cands:
+                    _, pos, tok_v = cands[0]
+                    cur_block[pos] = tok_v
+
+                if record_trace:
+                    pieces = []
+                    buf = bytearray()
+                    for b in cur_block[active_start:]:
+                        if b == self.vac_id:
+                            if buf:
+                                pieces.append(buf.decode("utf-8", errors="replace"))
+                                buf.clear()
+                            pieces.append("░")
+                        elif b in (BYTE_END, BYTE_EOS):
+                            if buf:
+                                pieces.append(buf.decode("utf-8", errors="replace"))
+                                buf.clear()
+                            pieces.append("<END>")
+                        else:
+                            buf.append(b)
+                    if buf:
+                        pieces.append(buf.decode("utf-8", errors="replace"))
+                    blk_trace.append("".join(pieces))
+
+            if record_trace:
+                traces.append(blk_trace)
+
+            # Collect newly crystallized bytes strictly after active_start; stop at BYTE_END / BYTE_EOS
+            for b in cur_block[active_start:]:
+                if b in (BYTE_END, BYTE_EOS):
+                    stopped = True
+                    break
+                reply_bytes.append(b)
+            clean_hist.extend(cur_block)
+            if stopped:
+                break
+
+        return bytes(reply_bytes).decode("utf-8", errors="ignore").strip(), traces
+
     def count_parameters(self) -> Tuple[int, int]:
         total = sum(p.numel() for p in self.parameters())
         emb = self.emb.weight.numel()
@@ -583,6 +776,18 @@ def self_test_crystal_potato() -> None:
         leak_prev = float((lg1[:, :64] - lg2[:, :64]).abs().max().item())
     print(f"[Crystal Self-Test 1] tot={tot:,} non_emb={ne:,} | leak_cur_block={leak_block4:.2e} | leak_prev_blocks={leak_prev:.2e}")
     assert leak_block4 < 1e-5 and leak_prev < 1e-5, f"BLOCK CAUSALITY LEAK! {leak_block4}, {leak_prev}"
+
+    # Verify grad_checkpoint=True + return_clean_psi=True (v2.0)
+    m_ck = CrystalPotatoLM(grad_checkpoint=True).to(device).train()
+    out_ck = m_ck.forward_crystal(clean1, probe, return_clean_psi=True)
+    assert "psi_c" in out_ck and "x_c" in out_ck
+    assert out_ck["psi_c"].shape == (B, L, m_ck.d_psi)
+    assert out_ck["x_c"].shape == (B, L, m_ck.h_state)
+    loss_ck = F.cross_entropy(out_ck["logits"].reshape(-1, 256), clean1.reshape(-1)) + 0.01 * out_ck["psi_c"].pow(2).mean()
+    loss_ck.backward()
+    has_grad = any(p.grad is not None and p.grad.abs().sum() > 0 for p in m_ck.parameters())
+    assert has_grad, "grad_checkpoint backward produced zero gradients!"
+    print(f"[Crystal Self-Test 1b] grad_checkpoint=True + return_clean_psi=True OK | psi_c={tuple(out_ck['psi_c'].shape)}")
 
     # RTX 4060 Speed & VRAM Benchmark (B=8, GA=4, L=512 bytes)
     torch.set_float32_matmul_precision("high")
