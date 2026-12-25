@@ -1,7 +1,7 @@
 # 🥔 Potato v3.3: Particle-Field Intelligence — Beyond Tokens, Attention & Next-Token Prediction
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.34778-b31b1b.svg)](https://arxiv.org/abs/2612.34778)
-[![Paper](https://img.shields.io/badge/Paper-PDF%20(v3.1)-b31b1b.svg)](paper/main_v31.pdf)
+[![Paper](https://img.shields.io/badge/Paper-PDF%20(v3.3)-b31b1b.svg)](paper/main_v33.pdf)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0%20(MIT%20%2B%20No%20Claude)-blue.svg)](LICENSE)
 [![Architecture](https://img.shields.io/badge/Architecture-Potato%20v3.3%20Crystal%20%2B%20SSB%20Dual--Field-ef4444.svg)](#)
 [![Cloud Ready](https://img.shields.io/badge/Cloud%20DDP-train__cloud.py%20(11M--700M)-0ea5e9.svg)](#cloud-multi-gpu-scaling-train_cloudpy)
@@ -203,7 +203,7 @@ python bench_decode_throughput.py                 # Real GPU Decode Throughput &
 
 ## Paper & Documentation
 
-* **ArXiv Preprint**: [*On the Interaction of Tokens in a Dynamic Field*](paper/main_v31.pdf) (LaTeX source in [`paper/main.tex`](paper/main.tex))
+* **ArXiv Preprint**: [*On the Interaction of Tokens in a Dynamic Field* (v3.3 PDF)](paper/main_v33.pdf) (LaTeX source in [`paper/main.tex`](paper/main.tex))
 * **v3.0 × CHAOS Theoretical Blueprint (Chinese)**: [`Potato+CHAOS.md`](Potato+CHAOS.md)
 * **Full Chronological Research Log (Chinese, 24 Experiments)**: [`ARCHITECTURE_AND_EXPERIMENTS.md`](ARCHITECTURE_AND_EXPERIMENTS.md)
 * **Hugging Face Model Card & Uploader**: [`hf_release/`](hf_release/)
