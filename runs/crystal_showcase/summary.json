@@ -1,0 +1,123 @@
+{
+  "total_minutes": 80.77196869502465,
+  "en": {
+    "lang": "en",
+    "total_params": 10836039,
+    "block_size": 32,
+    "train_minutes": 38.76080633330469,
+    "mask_curve": {
+      "0.25": {
+        "nats": 0.4017947921891562,
+        "bpb": 0.5796673541463073,
+        "acc": 0.8794064203513022
+      },
+      "0.5": {
+        "nats": 0.899822856018072,
+        "bpb": 1.2981699720558162,
+        "acc": 0.7299399188752326
+      },
+      "0.75": {
+        "nats": 1.7842083795897823,
+        "bpb": 2.574068581146712,
+        "acc": 0.48597485426441617
+      },
+      "1.0": {
+        "nats": 2.805738404393196,
+        "bpb": 4.0478248820497775,
+        "acc": 0.2406005859375
+      }
+    },
+    "hero_prompt": "Once upon a time, there was a little girl named Lily. ",
+    "hero_generated": "Once upon a time, there was a little girl named Lily. She loved to play with he  tom yellow. One day, she sat day and asked a  ooy. She find them to s",
+    "extra_gens": [
+      {
+        "prompt": "One sunny morning, Max the puppy ran into the ",
+        "generated": "One sunny morning, Max the puppy ran into the store had a big noise.  Max was stayeng and Maey and Max  and Dad gave Max with poem and had  ae"
+      },
+      {
+        "prompt": "Tom wanted to build a big red ",
+        "generated": "Tom wanted to build a big red box. He  saw a big tree. why in the bix  no saw a big box. He saw a big shiny and a bood. He wan"
+      }
+    ],
+    "infill_results": [
+      {
+        "masked_input": "Once upon a time, there was a [░░░░░░░░░░░] who loved to play.",
+        "true_missing": "little girl",
+        "crystallized": "little girl",
+        "full_result": "Once upon a time, there was a 【little girl】 who loved to play."
+      },
+      {
+        "masked_input": "Lily was very [░░░░░] to see her mom.",
+        "true_missing": "happy",
+        "crystallized": "tried",
+        "full_result": "Lily was very 【tried】 to see her mom."
+      },
+      {
+        "masked_input": "The puppy ran fast in the [░░░░░] park.",
+        "true_missing": "sunny",
+        "crystallized": "good,",
+        "full_result": "The puppy ran fast in the 【good,】 park."
+      }
+    ]
+  },
+  "zh": {
+    "lang": "zh",
+    "total_params": 10836039,
+    "block_size": 24,
+    "train_minutes": 41.466685289982706,
+    "mask_curve": {
+      "0.25": {
+        "nats": 1.0865079051154607,
+        "bpb": 1.5674995665967315,
+        "acc": 0.6980735984193628
+      },
+      "0.5": {
+        "nats": 1.7289113017072046,
+        "bpb": 2.4942917611098667,
+        "acc": 0.5213550706669973
+      },
+      "0.75": {
+        "nats": 2.5011154524636807,
+        "bpb": 3.608346859960108,
+        "acc": 0.32906168100868777
+      },
+      "1.0": {
+        "nats": 3.394643162924146,
+        "bpb": 4.8974348567382915,
+        "acc": 0.15065414186507936
+      }
+    },
+    "hero_prompt": "人工智能是一门研究",
+    "hero_generated": "人工智能是一门研究研究的研究基础，并在学科学研究空间的研究和学习与",
+    "extra_gens": [
+      {
+        "prompt": "良好的睡眠习惯对身体健康非常",
+        "generated": "良好的睡眠习惯对身体健康非常场制度和公共及其他公共国家制度台其公共和公共国家"
+      },
+      {
+        "prompt": "在现代科学研究中，",
+        "generated": "在现代科学研究中，共学科研究究研究学科究研究研究砄究研究研究研究，"
+      }
+    ],
+    "infill_results": [
+      {
+        "masked_input": "人工智能是计算机[░░]的重要分支。",
+        "true_missing": "科学",
+        "crystallized": "垄盻",
+        "full_result": "人工智能是计算机【垄盻】的重要分支。"
+      },
+      {
+        "masked_input": "良好的睡眠习惯对[░░]健康非常重要。",
+        "true_missing": "身体",
+        "crystallized": "其容",
+        "full_result": "良好的睡眠习惯对【其容】健康非常重要。"
+      },
+      {
+        "masked_input": "在现代社会的发展[░░]中起着重要作用。",
+        "true_missing": "过程",
+        "crystallized": "发展",
+        "full_result": "在现代社会的发展【发展】中起着重要作用。"
+      }
+    ]
+  }
+}

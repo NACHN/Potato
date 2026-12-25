@@ -1,0 +1,15 @@
+{
+  "n_real_particles": 256,
+  "d_inv": 256,
+  "h_state": 512,
+  "d_psi": 64,
+  "n_psi_heads": 4,
+  "n_heads": 8,
+  "n_field_heads": 6,
+  "field_dim": 48,
+  "block_size": 24,
+  "ctx_window": 64,
+  "mlp_x_dim": 4608,
+  "default_steps": 4,
+  "stiefel_every": 1
+}

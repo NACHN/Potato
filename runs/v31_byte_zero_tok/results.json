@@ -1,0 +1,168 @@
+{
+  "total_minutes": 15.888696444996944,
+  "byte_data_meta": {
+    "train_bpe_tokens": 12000000,
+    "train_bytes": 47364359,
+    "val_bpe_tokens": 1500000,
+    "val_bytes": 5954156,
+    "bytes_per_bpe_token_train": 3.9470299166666667,
+    "bytes_per_bpe_token_val": 3.9694373333333335,
+    "prep_seconds": 2.7038414999842644
+  },
+  "bpe_ref_bpb": {
+    "bytes_per_bpe_token": 3.9694373333333335,
+    "256_tok": 0.7565591152921924,
+    "512_tok": 0.7495081704244616,
+    "1024_tok": 0.7238122012415457
+  },
+  "byte_potato_v31": {
+    "total_params": 6009990,
+    "train_seconds": 736.4065276999027,
+    "bytes_per_sec": 35597.72899064086,
+    "history": {
+      "step": [
+        400,
+        800,
+        1200,
+        1600
+      ],
+      "val_bpb_512": [
+        1.351104664399443,
+        1.1658397772871263,
+        1.0729964749393233,
+        1.0277713258780767
+      ]
+    },
+    "extrap": {
+      "512": {
+        "nats": 0.7139484460155169,
+        "bpb": 1.0300098825169681,
+        "byte_ppl": 2.0420382394075935
+      },
+      "1024": {
+        "nats": 0.6971103139221668,
+        "bpb": 1.0057175928480586,
+        "byte_ppl": 2.0079419939199505
+      },
+      "2048": {
+        "nats": 0.6906392027934393,
+        "bpb": 0.996381752913602,
+        "byte_ppl": 1.9949903291644069
+      }
+    },
+    "w_off_1024": {
+      "nats": 1.5073620826005936,
+      "bpb": 2.1746638013919366,
+      "byte_ppl": 4.514805388422701
+    },
+    "psi_off_1024": {
+      "nats": 0.7814826034009457,
+      "bpb": 1.1274410764675409,
+      "byte_ppl": 2.1847089224445173
+    }
+  },
+  "byte_llama_8l": {
+    "total_params": 6394113,
+    "train_seconds": 187.69890800118446,
+    "bytes_per_sec": 139661.97395157235,
+    "history": {
+      "step": [
+        400,
+        800,
+        1200,
+        1600
+      ],
+      "val_bpb_512": [
+        1.4149513854676796,
+        1.1876046869528516,
+        1.0792330334374407,
+        1.0313319901880462
+      ]
+    },
+    "extrap": {
+      "512": {
+        "nats": 0.7139819661776224,
+        "bpb": 1.0300582418886075,
+        "byte_ppl": 2.0421066900076355
+      },
+      "1024": {
+        "nats": 1.1118538454174995,
+        "bpb": 1.6040660289771507,
+        "byte_ppl": 3.039988843218555
+      },
+      "2048": {
+        "nats": 2.3113087813059487,
+        "bpb": 3.334513716753206,
+        "byte_ppl": 10.087618505719515
+      }
+    }
+  },
+  "emergent_segmentation": {
+    "cat_stats": {
+      "Intra-Word (mid-letter)": {
+        "count": 28550,
+        "melt_mean": 0.19012093544006348,
+        "dpsi_mean": 1.3326618671417236,
+        "mu_mean": -0.1976955235004425,
+        "dxtf_mean": 19.41926383972168
+      },
+      "Word-Start (1st letter)": {
+        "count": 10288,
+        "melt_mean": 0.17834649980068207,
+        "dpsi_mean": 1.566426157951355,
+        "mu_mean": -0.28888726234436035,
+        "dxtf_mean": 18.22021484375
+      },
+      "Space (' ')": {
+        "count": 9940,
+        "melt_mean": 0.6739736199378967,
+        "dpsi_mean": 4.080967426300049,
+        "mu_mean": -0.277311235666275,
+        "dxtf_mean": 21.636383056640625
+      },
+      "Punctuation (.,!?\"')": {
+        "count": 1915,
+        "melt_mean": 0.5413732528686523,
+        "dpsi_mean": 4.303839683532715,
+        "mu_mean": -0.02983839064836502,
+        "dxtf_mean": 17.998897552490234
+      },
+      "Para / Story (\\n, <eos>)": {
+        "count": 407,
+        "melt_mean": 0.421090692281723,
+        "dpsi_mean": 2.085480213165283,
+        "mu_mean": -0.2728700637817383,
+        "dxtf_mean": 14.914253234863281
+      }
+    },
+    "aucs": {
+      "any_boundary_vs_intraword_melt_auc": 0.9945119359826509,
+      "any_boundary_vs_intraword_dpsi_auc": 0.9806053614587061,
+      "any_boundary_vs_intraword_llama_dx_auc": 0.7045956682484952,
+      "sent_story_vs_intraword_melt_auc": 0.9995484613460095,
+      "sent_story_vs_intraword_dpsi_auc": 0.9381320740555417,
+      "sent_story_vs_intraword_llama_dx_auc": 0.2726398298724043
+    },
+    "field_diag": {
+      "cka_psi_x": 0.23113124072551727,
+      "cka_psi_z": 0.1855739951133728,
+      "w_sv_mean": 0.9697456359863281,
+      "w_sv_p50": 0.8001627922058105,
+      "w_sv_p90": 2.143738269805908
+    }
+  },
+  "samples": [
+    {
+      "prompt": "Once upon a time, there was a little girl named Lily. ",
+      "generated": "Once upon a time, there was a little girl named Lily. She loved to play with her toys and eat books. One day, Lily's mom asked her to help clean the bathroom. Lily told her that it was a good friend's favorite cake. Lily told her about what discovered th"
+    },
+    {
+      "prompt": "One sunny day, Max the puppy found a ",
+      "generated": "One sunny day, Max the puppy found a special place from the curtain. It was a shiny day!\n\nMax started to feel sleepy again. \"Rice!\" she said. \"It's so powerful!\"\n\nSuddenly, Max ran to his room. He started to feel the wind on his car and "
+    },
+    {
+      "prompt": "Tom wanted to build a big red ",
+      "generated": "Tom wanted to build a big red pebble. When he got closer, he held it tight to the laundry. \n\nThe dragon chased the little butterfly and it was very pretty. The little boy was so surprised to see it again. The next morning it was s"
+    }
+  ]
+}
