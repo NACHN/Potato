@@ -579,7 +579,7 @@ def eval_sft_val(
     return {"sft_bpb": nats / LN2, "sft_acc": acc / max(1, cnt)}
 
 
-def preview_bilingual_samples(model: CrystalPotatoLM, mode: str = "pretrain") -> None:
+def preview_bilingual_samples(model: CrystalPotatoLM, mode: str = "pretrain", show_chat: bool = False) -> None:
     if mode == "sft":
         zh_hist = [BYTE_USR] + list("你好，请简单介绍一下你自己。".encode("utf-8")) + [BYTE_AST]
         en_hist = [BYTE_USR] + list("Hello! Who are you?".encode("utf-8")) + [BYTE_AST]
@@ -594,6 +594,13 @@ def preview_bilingual_samples(model: CrystalPotatoLM, mode: str = "pretrain") ->
         en_out, _ = model.crystallize_generate(en_p, n_blocks=3, nuc_steps_per_block=12, seed=42)
         print(f"    [ZH Crystal] {zh_out[:140]}", flush=True)
         print(f"    [EN Crystal] {en_out[:140]}", flush=True)
+        if show_chat:
+            zh_hist = [BYTE_USR] + list("你好，请简单介绍一下你自己。".encode("utf-8")) + [BYTE_AST]
+            en_hist = [BYTE_USR] + list("Hello! Who are you?".encode("utf-8")) + [BYTE_AST]
+            zh_c, _ = model.crystallize_chat_reply(zh_hist, max_blocks=4, nuc_steps_per_block=12, rep_penalty=1.12, utf8_coherent=True, seed=42)
+            en_c, _ = model.crystallize_chat_reply(en_hist, max_blocks=4, nuc_steps_per_block=12, rep_penalty=1.12, utf8_coherent=False, seed=42)
+            print(f"    [ZH Chat]    {zh_c[:140]}", flush=True)
+            print(f"    [EN Chat]    {en_c[:140]}", flush=True)
 
 
 def _unwrap_model(model: nn.Module) -> CrystalPotatoLM:
@@ -711,6 +718,22 @@ def run_benchmark(args: argparse.Namespace) -> None:
             print(f"  [compile] skipped/failed ({type(e).__name__}: {e})", flush=True)
 
 
+def make_lr_fn(schedule: str, warmup: int, total_steps: int, decay_steps: int = 2000):
+    """Build cosine or WSD (Warmup-Stable-Decay) LR multiplier function."""
+    decay_start = max(warmup, total_steps - decay_steps)
+
+    def lr_fn(s: int) -> float:
+        if s < warmup:
+            return (s + 1) / max(1, warmup)
+        if schedule == "wsd":
+            if s < decay_start:
+                return 1.0
+            return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * (s - decay_start) / max(1, total_steps - decay_start)))
+        return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * (s - warmup) / max(1, total_steps - warmup)))
+
+    return lr_fn
+
+
 def run_pretrain(args: argparse.Namespace) -> Path:
     torch.set_float32_matmul_precision("high")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -728,17 +751,20 @@ def run_pretrain(args: argparse.Namespace) -> Path:
     en_tr = np.memmap(data_dir / "train_en.bin", dtype=np.uint8, mode="r")
     en_va = np.memmap(data_dir / "val_en.bin", dtype=np.uint8, mode="r")
 
+    chat_zh_tr: List[List[Tuple[str, str]]] = []
+    chat_en_tr: List[List[Tuple[str, str]]] = []
+    if args.chat_mix > 0 and (data_dir / "sft_zh_train.jsonl").exists() and (data_dir / "sft_en_train.jsonl").exists():
+        chat_zh_tr = load_sft_jsonl(data_dir / "sft_zh_train.jsonl")
+        chat_en_tr = load_sft_jsonl(data_dir / "sft_en_train.jsonl")
+        print(f"  [Chat Mid-Mix Enabled] ratio={args.chat_mix:.0%} | ZH={len(chat_zh_tr):,} | EN={len(chat_en_tr):,}", flush=True)
+
     torch.manual_seed(args.seed)
     model: nn.Module = CrystalPotatoLM(**cfg).to(device)
     jepa = CrystalJEPAHead(cfg["h_state"], cfg["d_psi"], horizons=(C, 2 * C, 3 * C), ema_decay=0.996).to(device)
     params = list(model.parameters()) + [p for p in jepa.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=args.lr, betas=(0.9, 0.95), weight_decay=0.1)
 
-    def lr_fn(s: int) -> float:
-        if s < args.warmup:
-            return (s + 1) / max(1, args.warmup)
-        return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * (s - args.warmup) / max(1, args.pretrain_steps - args.warmup)))
-
+    lr_fn = make_lr_fn(args.lr_schedule, args.warmup, args.pretrain_steps, args.decay_steps)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_fn)
     start_step = 0
     latest_ckpt = out_dir / "latest_pretrain.pt"
@@ -750,9 +776,20 @@ def run_pretrain(args: argparse.Namespace) -> Path:
         if "jepa" in st:
             jepa.load_state_dict(st["jepa"])
         opt.load_state_dict(st["opt"])
-        sched.load_state_dict(st["sched"])
         start_step = int(st["step"])
-        print(f"[Pretrain Auto-Resume] {latest_ckpt} at step {start_step}/{args.pretrain_steps}", flush=True)
+        if args.lr_schedule == "wsd":
+            # Reset LR cleanly to WSD schedule (do NOT inherit old cosine decay state!)
+            for pg in opt.param_groups:
+                pg["initial_lr"] = args.lr
+                pg["lr"] = args.lr * lr_fn(start_step)
+            sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_fn, last_epoch=start_step)
+        else:
+            sched.load_state_dict(st["sched"])
+        print(
+            f"[Pretrain Auto-Resume] {latest_ckpt} at step {start_step}/{args.pretrain_steps} "
+            f"| sched={args.lr_schedule} | resumed_lr={sched.get_last_lr()[0]:.2e}",
+            flush=True,
+        )
         if start_step >= args.pretrain_steps:
             if not final_ckpt.exists():
                 atomic_torch_save({"model": _unwrap_model(model).state_dict(), "cfg": cfg}, final_ckpt)
@@ -766,7 +803,11 @@ def run_pretrain(args: argparse.Namespace) -> Path:
     tot_p, _ = raw_model.count_parameters()
     (out_dir / "config.json").write_text(json.dumps({"model_cfg": cfg, "args": vars(args), "params": tot_p}, indent=2), encoding="utf-8")
     print(f"\n{'='*92}", flush=True)
-    print(f"STAGE PRETRAIN | Crystal-Potato v2.0 ({tot_p/1e6:.2f}M) + Field-JEPA | 60% ZH / 40% EN | grad_ckpt={cfg['grad_checkpoint']} | compile={args.compile}", flush=True)
+    print(
+        f"STAGE PRETRAIN | Crystal-Potato v2.0 ({tot_p/1e6:.2f}M) + Field-JEPA | 60% ZH / 40% EN "
+        f"| sched={args.lr_schedule} lr={args.lr:.2e} T_cfg={args.train_steps_T or 'rand3..5'} chat_mix={args.chat_mix:.0%}",
+        flush=True,
+    )
     print(f"  steps={start_step}->{args.pretrain_steps} | bs={args.batch_size} ga={args.grad_accum} L={seq_len} ({args.batch_size*args.grad_accum*seq_len:,} B/step)", flush=True)
     print(f"{'='*92}", flush=True)
 
@@ -774,6 +815,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
     t0 = time.perf_counter()
     sum_ce, sum_jepa, sum_n = 0.0, 0.0, 0
     metrics_path = out_dir / "metrics_pretrain.jsonl"
+    use_chat_mix = bool(chat_zh_tr and chat_en_tr and args.chat_mix > 0)
 
     for step in range(start_step + 1, args.pretrain_steps + 1):
         model.train()
@@ -782,10 +824,24 @@ def run_pretrain(args: argparse.Namespace) -> Path:
         opt.zero_grad(set_to_none=True)
         s_ce, s_jp = 0.0, 0.0
 
+        # Resolve step depth T (fixed fast T during WSD bulk, auto T=4 in final decay window!)
+        if args.train_steps_T > 0:
+            if args.lr_schedule == "wsd" and step > args.pretrain_steps - args.decay_steps:
+                T_step = 4
+            else:
+                T_step = args.train_steps_T
+        else:
+            T_step = -1
+
+        last_T = 4
         for _ in range(args.grad_accum):
-            xb = sample_bilingual_batch(zh_tr, en_tr, args.batch_size, seq_len, 0.60, rng, device)
+            if use_chat_mix and rng.random() < args.chat_mix:
+                xb, _ = sample_sft_batch(chat_zh_tr, chat_en_tr, args.batch_size, seq_len, C, 0.60, rng, device)
+            else:
+                xb = sample_bilingual_batch(zh_tr, en_tr, args.batch_size, seq_len, 0.60, rng, device)
             pb, mask, w_mat = sample_pretrain_probes(xb, block_size=C, full_vac_prob=0.20)
-            T = int(rng.integers(3, 6))  # randomized test-time depth 3..5
+            T = T_step if T_step > 0 else int(rng.integers(3, 6))
+            last_T = T
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
                 out = model(xb, pb, steps=T, return_clean_psi=True)
                 ce_tok = F.cross_entropy(out["logits"].reshape(-1, 256), xb.reshape(-1), reduction="none").view_as(xb)
@@ -812,9 +868,10 @@ def run_pretrain(args: argparse.Namespace) -> Path:
             bps = b_done / dt
             avg_ce, avg_jp = sum_ce / max(1, sum_n), sum_jepa / max(1, sum_n)
             sum_ce, sum_jepa, sum_n = 0.0, 0.0, 0
+            cur_lr = sched.get_last_lr()[0]
 
             if step == 1:
-                print(f"  [step {step:5d}/{args.pretrain_steps}] ce={avg_ce:.4f} jepa={avg_jp:.4f} | {bps:,.0f} B/s | lr={sched.get_last_lr()[0]:.2e}", flush=True)
+                print(f"  [step {step:5d}/{args.pretrain_steps}] ce={avg_ce:.4f} jepa={avg_jp:.4f} | {bps:,.0f} B/s | lr={cur_lr:.2e} T={last_T}", flush=True)
             else:
                 vz = eval_crystal_val(raw_model, zh_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=10)
                 ve = eval_crystal_val(raw_model, en_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=10)
@@ -822,7 +879,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
                 print(
                     f"  [step {step:5d}/{args.pretrain_steps}] ce={avg_ce:.4f} jepa={avg_jp:.4f} | "
                     f"ZH {vz['bpb50']:.3f} ({vz['acc50']*100:.1f}%) | EN {ve['bpb50']:.3f} ({ve['acc50']*100:.1f}%) | "
-                    f"1/tau={inv_tau:.1f} | {bps:,.0f} B/s | {dt/3600:.2f}h",
+                    f"1/tau={inv_tau:.1f} lr={cur_lr:.2e} T={last_T} | {bps:,.0f} B/s | {dt/3600:.2f}h",
                     flush=True,
                 )
                 with open(metrics_path, "a", encoding="utf-8") as mf:
@@ -830,10 +887,11 @@ def run_pretrain(args: argparse.Namespace) -> Path:
                         "step": step, "ce": avg_ce, "jepa": avg_jp,
                         "zh_bpb50": vz["bpb50"], "zh_acc50": vz["acc50"],
                         "en_bpb50": ve["bpb50"], "en_acc50": ve["acc50"],
-                        "inv_tau": inv_tau, "bytes_per_sec": bps, "hours": dt / 3600.0,
+                        "inv_tau": inv_tau, "lr": cur_lr, "T": last_T,
+                        "bytes_per_sec": bps, "hours": dt / 3600.0,
                     }) + "\n")
                 if step % (args.eval_every * 2) == 0 or step == args.pretrain_steps:
-                    preview_bilingual_samples(raw_model, mode="pretrain")
+                    preview_bilingual_samples(raw_model, mode="pretrain", show_chat=use_chat_mix)
 
         if step % args.save_every == 0 or step == args.pretrain_steps:
             atomic_torch_save({
@@ -1062,7 +1120,22 @@ def run_smoke_test() -> None:
     hist = [BYTE_USR] + list("你好，请问今天天气怎么样？".encode("utf-8")) + [BYTE_AST]
     assert len(hist) % 24 != 0
     reply, traces = model.crystallize_chat_reply(hist, max_blocks=2, nuc_steps_per_block=6, record_trace=True, seed=7)
-    print(f"[Smoke 3/3] crystallize_chat_reply OK | tail={len(hist)%24}B | blocks={len(traces)} | reply_len={len(reply)}", flush=True)
+    print(f"[Smoke 3/4] crystallize_chat_reply OK | tail={len(hist)%24}B | blocks={len(traces)} | reply_len={len(reply)}", flush=True)
+
+    # 4. WSD resume LR verification (must resume at 3.00e-4, NOT decayed old cosine!)
+    wsd_fn = make_lr_fn("wsd", warmup=300, total_steps=20000, decay_steps=2000)
+    tmp_opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
+    for pg in tmp_opt.param_groups:
+        pg["lr"] = 4e-5  # simulate old 4000-step cosine decayed LR
+        pg["initial_lr"] = 3e-4
+        pg["lr"] = 3e-4 * wsd_fn(4000)
+    tmp_sched = torch.optim.lr_scheduler.LambdaLR(tmp_opt, wsd_fn, last_epoch=4000)
+    tmp_sched.step()
+    resumed_lr = tmp_sched.get_last_lr()[0]
+    assert abs(resumed_lr - 3e-4) < 1e-8, f"Expected WSD resumed lr=3e-4, got {resumed_lr}"
+    end_lr = 3e-4 * wsd_fn(20000)
+    assert abs(end_lr - 3e-5) < 1e-8, f"Expected WSD final lr=3e-5, got {end_lr}"
+    print(f"[Smoke 4/4] WSD resume LR OK | step4001={resumed_lr:.2e} | step20000={end_lr:.2e}", flush=True)
 
 
 def main() -> None:
@@ -1079,6 +1152,10 @@ def main() -> None:
     parser.add_argument("--pretrain-steps", "--steps", dest="pretrain_steps", type=int, default=12000)
     parser.add_argument("--sft-steps", type=int, default=2500)
     parser.add_argument("--lr", type=float, default=4e-4)
+    parser.add_argument("--lr-schedule", choices=["cosine", "wsd"], default="wsd")
+    parser.add_argument("--decay-steps", type=int, default=2000)
+    parser.add_argument("--train-steps-T", type=int, default=0, help="0=random 3..5; >0=fixed fast T during bulk (auto T=4 in WSD decay)")
+    parser.add_argument("--chat-mix", type=float, default=0.10, help="Fraction of pretrain micro-batches from bilingual chat dialogues")
     parser.add_argument("--sft-lr", type=float, default=1.5e-4)
     parser.add_argument("--warmup", type=int, default=300)
     parser.add_argument("--lambda-jepa", type=float, default=0.20)
