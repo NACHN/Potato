@@ -596,14 +596,23 @@ def preview_bilingual_samples(model: CrystalPotatoLM, mode: str = "pretrain") ->
         print(f"    [EN Crystal] {en_out[:140]}", flush=True)
 
 
+def _unwrap_model(model: nn.Module) -> CrystalPotatoLM:
+    return model._orig_mod if hasattr(model, "_orig_mod") else model  # type: ignore[return-value]
+
+
 def run_benchmark(args: argparse.Namespace) -> None:
     torch.set_float32_matmul_precision("high")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"[Benchmark] 65M Crystal-Potato v2.0 | device={device} | seq_len={args.seq_len}", flush=True)
+    cfg = CRYSTAL_65M_CFG.copy()
+    cfg["grad_checkpoint"] = (not args.no_grad_checkpoint)
+    print(
+        f"[Benchmark] 65M Crystal-Potato v2.0 | device={device} | seq_len={args.seq_len} "
+        f"| grad_checkpoint={cfg['grad_checkpoint']}",
+        flush=True,
+    )
     if device.type == "cuda":
         print(f"  GPU: {torch.cuda.get_device_name(0)} ({torch.cuda.get_device_properties(0).total_memory/1e9:.1f} GB)", flush=True)
 
-    cfg = CRYSTAL_65M_CFG.copy()
     C = cfg["block_size"]
     seq_len = max(C, (args.seq_len // C) * C)
     model = CrystalPotatoLM(**cfg).to(device).train()
@@ -612,7 +621,9 @@ def run_benchmark(args: argparse.Namespace) -> None:
     jepa_p = sum(p.numel() for p in jepa.parameters() if p.requires_grad)
     print(f"  Crystal params={tot_p/1e6:.2f}M (non-emb={ne_p/1e6:.2f}M) | JEPA train-only={jepa_p/1e6:.2f}M", flush=True)
 
-    for bs in (8, 12, 16):
+    bs_list = (4, 6, 8, 12) if not cfg["grad_checkpoint"] else (8, 12, 16)
+    best_bs, best_bps = None, 0.0
+    for bs in bs_list:
         try:
             torch.cuda.empty_cache()
             torch.cuda.reset_peak_memory_stats()
@@ -648,19 +659,63 @@ def run_benchmark(args: argparse.Namespace) -> None:
             dt = (time.perf_counter() - t0) / n_it
             bps = (bs * seq_len) / dt
             vram = torch.cuda.max_memory_allocated() / (1024 ** 3)
-            print(f"  bs={bs:2d} (B*L={bs*seq_len:6,d} B/step) | {bps:9,.0f} B/s | {dt*1000:6.1f} ms/it | peak_VRAM={vram:.2f} GB", flush=True)
+            print(f"  [eager]   bs={bs:2d} (B*L={bs*seq_len:6,d} B/step) | {bps:9,.0f} B/s | {dt*1000:6.1f} ms/it | peak_VRAM={vram:.2f} GB", flush=True)
+            if bps > best_bps:
+                best_bps = bps
+                best_bs = bs
         except RuntimeError as e:
             if "out of memory" in str(e).lower():
-                print(f"  bs={bs:2d} | OOM", flush=True)
+                print(f"  [eager]   bs={bs:2d} | OOM", flush=True)
                 torch.cuda.empty_cache()
             else:
                 raise
+
+    # Optionally test torch.compile at best fitting eager batch size
+    if best_bs is not None and hasattr(torch, "compile"):
+        try:
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats()
+            print(f"  Testing torch.compile at bs={best_bs} (warmup may take ~30-60s)...", flush=True)
+            c_model = torch.compile(model)
+            opt = torch.optim.AdamW(list(model.parameters()) + [p for p in jepa.parameters() if p.requires_grad], lr=4e-4)
+            xb = torch.randint(0, 256, (best_bs, seq_len), device=device)
+            pb, mask, w_mat = sample_pretrain_probes(xb, block_size=C)
+            for _ in range(2):
+                opt.zero_grad(set_to_none=True)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                    out = c_model(xb, pb, steps=4, return_clean_psi=True)
+                    ce = F.cross_entropy(out["logits"].reshape(-1, 256), xb.reshape(-1), reduction="none").view_as(xb)
+                    loss = (ce * w_mat * mask.float()).sum() / (w_mat * mask.float()).sum().clamp(min=1.0)
+                    loss = loss + 0.20 * jepa(out["x_c"], out["psi_c"]) + 0.001 * out["eq_loss"]
+                loss.backward()
+                opt.step()
+            torch.cuda.synchronize()
+            t0 = time.perf_counter()
+            n_it = 5
+            for _ in range(n_it):
+                opt.zero_grad(set_to_none=True)
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
+                    out = c_model(xb, pb, steps=4, return_clean_psi=True)
+                    ce = F.cross_entropy(out["logits"].reshape(-1, 256), xb.reshape(-1), reduction="none").view_as(xb)
+                    loss = (ce * w_mat * mask.float()).sum() / (w_mat * mask.float()).sum().clamp(min=1.0)
+                    loss = loss + 0.20 * jepa(out["x_c"], out["psi_c"]) + 0.001 * out["eq_loss"]
+                loss.backward()
+                opt.step()
+                jepa.update_ema()
+            torch.cuda.synchronize()
+            dt = (time.perf_counter() - t0) / n_it
+            bps = (best_bs * seq_len) / dt
+            vram = torch.cuda.max_memory_allocated() / (1024 ** 3)
+            print(f"  [compile] bs={best_bs:2d} (B*L={best_bs*seq_len:6,d} B/step) | {bps:9,.0f} B/s | {dt*1000:6.1f} ms/it | peak_VRAM={vram:.2f} GB", flush=True)
+        except Exception as e:
+            print(f"  [compile] skipped/failed ({type(e).__name__}: {e})", flush=True)
 
 
 def run_pretrain(args: argparse.Namespace) -> Path:
     torch.set_float32_matmul_precision("high")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cfg = CRYSTAL_65M_CFG.copy()
+    cfg["grad_checkpoint"] = (not args.no_grad_checkpoint)
     C = cfg["block_size"]
     seq_len = max(C, (args.seq_len // C) * C)
 
@@ -674,7 +729,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
     en_va = np.memmap(data_dir / "val_en.bin", dtype=np.uint8, mode="r")
 
     torch.manual_seed(args.seed)
-    model = CrystalPotatoLM(**cfg).to(device)
+    model: nn.Module = CrystalPotatoLM(**cfg).to(device)
     jepa = CrystalJEPAHead(cfg["h_state"], cfg["d_psi"], horizons=(C, 2 * C, 3 * C), ema_decay=0.996).to(device)
     params = list(model.parameters()) + [p for p in jepa.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=args.lr, betas=(0.9, 0.95), weight_decay=0.1)
@@ -691,7 +746,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
 
     if args.auto_resume and latest_ckpt.exists():
         st = torch.load(latest_ckpt, map_location=device, weights_only=False)
-        model.load_state_dict(st["model"])
+        _unwrap_model(model).load_state_dict(st["model"])
         if "jepa" in st:
             jepa.load_state_dict(st["jepa"])
         opt.load_state_dict(st["opt"])
@@ -700,13 +755,18 @@ def run_pretrain(args: argparse.Namespace) -> Path:
         print(f"[Pretrain Auto-Resume] {latest_ckpt} at step {start_step}/{args.pretrain_steps}", flush=True)
         if start_step >= args.pretrain_steps:
             if not final_ckpt.exists():
-                atomic_torch_save({"model": model.state_dict(), "cfg": cfg}, final_ckpt)
+                atomic_torch_save({"model": _unwrap_model(model).state_dict(), "cfg": cfg}, final_ckpt)
             return final_ckpt
 
-    tot_p, _ = model.count_parameters()
+    if args.compile and hasattr(torch, "compile"):
+        print("  [torch.compile] Compiling CrystalPotatoLM for pretrain...", flush=True)
+        model = torch.compile(model)
+
+    raw_model = _unwrap_model(model)
+    tot_p, _ = raw_model.count_parameters()
     (out_dir / "config.json").write_text(json.dumps({"model_cfg": cfg, "args": vars(args), "params": tot_p}, indent=2), encoding="utf-8")
     print(f"\n{'='*92}", flush=True)
-    print(f"STAGE PRETRAIN | Crystal-Potato v2.0 ({tot_p/1e6:.2f}M) + Field-JEPA | 60% ZH / 40% EN", flush=True)
+    print(f"STAGE PRETRAIN | Crystal-Potato v2.0 ({tot_p/1e6:.2f}M) + Field-JEPA | 60% ZH / 40% EN | grad_ckpt={cfg['grad_checkpoint']} | compile={args.compile}", flush=True)
     print(f"  steps={start_step}->{args.pretrain_steps} | bs={args.batch_size} ga={args.grad_accum} L={seq_len} ({args.batch_size*args.grad_accum*seq_len:,} B/step)", flush=True)
     print(f"{'='*92}", flush=True)
 
@@ -718,7 +778,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
     for step in range(start_step + 1, args.pretrain_steps + 1):
         model.train()
         jepa.train()
-        model.barrier_scale = min(1.0, 0.15 + 0.85 * (step / max(1, int(0.15 * args.pretrain_steps))))
+        raw_model.barrier_scale = min(1.0, 0.15 + 0.85 * (step / max(1, int(0.15 * args.pretrain_steps))))
         opt.zero_grad(set_to_none=True)
         s_ce, s_jp = 0.0, 0.0
 
@@ -727,7 +787,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
             pb, mask, w_mat = sample_pretrain_probes(xb, block_size=C, full_vac_prob=0.20)
             T = int(rng.integers(3, 6))  # randomized test-time depth 3..5
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
-                out = model.forward_crystal(xb, pb, steps=T, return_clean_psi=True)
+                out = model(xb, pb, steps=T, return_clean_psi=True)
                 ce_tok = F.cross_entropy(out["logits"].reshape(-1, 256), xb.reshape(-1), reduction="none").view_as(xb)
                 m_f = mask.float()
                 loss_ce = (ce_tok * w_mat * m_f).sum() / (w_mat * m_f).sum().clamp(min=1.0)
@@ -756,9 +816,9 @@ def run_pretrain(args: argparse.Namespace) -> Path:
             if step == 1:
                 print(f"  [step {step:5d}/{args.pretrain_steps}] ce={avg_ce:.4f} jepa={avg_jp:.4f} | {bps:,.0f} B/s | lr={sched.get_last_lr()[0]:.2e}", flush=True)
             else:
-                vz = eval_crystal_val(model, zh_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=10)
-                ve = eval_crystal_val(model, en_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=10)
-                inv_tau = float(model.log_inv_temp.float().clamp(-1.0, 4.2).exp().item())
+                vz = eval_crystal_val(raw_model, zh_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=10)
+                ve = eval_crystal_val(raw_model, en_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=10)
+                inv_tau = float(raw_model.log_inv_temp.float().clamp(-1.0, 4.2).exp().item())
                 print(
                     f"  [step {step:5d}/{args.pretrain_steps}] ce={avg_ce:.4f} jepa={avg_jp:.4f} | "
                     f"ZH {vz['bpb50']:.3f} ({vz['acc50']*100:.1f}%) | EN {ve['bpb50']:.3f} ({ve['acc50']*100:.1f}%) | "
@@ -773,12 +833,12 @@ def run_pretrain(args: argparse.Namespace) -> Path:
                         "inv_tau": inv_tau, "bytes_per_sec": bps, "hours": dt / 3600.0,
                     }) + "\n")
                 if step % (args.eval_every * 2) == 0 or step == args.pretrain_steps:
-                    preview_bilingual_samples(model, mode="pretrain")
+                    preview_bilingual_samples(raw_model, mode="pretrain")
 
         if step % args.save_every == 0 or step == args.pretrain_steps:
             atomic_torch_save({
                 "step": step,
-                "model": model.state_dict(),
+                "model": raw_model.state_dict(),
                 "jepa": jepa.state_dict(),
                 "opt": opt.state_dict(),
                 "sched": sched.state_dict(),
@@ -786,7 +846,7 @@ def run_pretrain(args: argparse.Namespace) -> Path:
             }, latest_ckpt)
             print(f"  [Saved] {latest_ckpt} (step {step})", flush=True)
 
-    atomic_torch_save({"model": model.state_dict(), "cfg": cfg}, final_ckpt)
+    atomic_torch_save({"model": raw_model.state_dict(), "cfg": cfg}, final_ckpt)
     print(f"[PRETRAIN DONE] Final pure Crystal weights -> {final_ckpt}", flush=True)
     return final_ckpt
 
@@ -795,6 +855,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
     torch.set_float32_matmul_precision("high")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     cfg = CRYSTAL_65M_CFG.copy()
+    cfg["grad_checkpoint"] = (not args.no_grad_checkpoint)
     C = cfg["block_size"]
     seq_len = max(C, (args.seq_len // C) * C)
 
@@ -808,7 +869,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
     en_va = load_sft_jsonl(data_dir / "sft_en_val.jsonl")
 
     torch.manual_seed(args.seed + 100)
-    model = CrystalPotatoLM(**cfg).to(device)
+    model: nn.Module = CrystalPotatoLM(**cfg).to(device)
     jepa = CrystalJEPAHead(cfg["h_state"], cfg["d_psi"], horizons=(C, 2 * C, 3 * C), ema_decay=0.996).to(device)
     params = list(model.parameters()) + [p for p in jepa.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=args.sft_lr, betas=(0.9, 0.95), weight_decay=0.05)
@@ -826,7 +887,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
 
     if args.auto_resume and latest_ckpt.exists():
         st = torch.load(latest_ckpt, map_location=device, weights_only=False)
-        model.load_state_dict(st["model"])
+        _unwrap_model(model).load_state_dict(st["model"])
         if "jepa" in st:
             jepa.load_state_dict(st["jepa"])
         opt.load_state_dict(st["opt"])
@@ -835,7 +896,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
         print(f"[SFT Auto-Resume] {latest_ckpt} at step {start_step}/{args.sft_steps}", flush=True)
         if start_step >= args.sft_steps:
             if not final_ckpt.exists():
-                atomic_torch_save({"model": model.state_dict(), "cfg": cfg}, final_ckpt)
+                atomic_torch_save({"model": _unwrap_model(model).state_dict(), "cfg": cfg}, final_ckpt)
             return final_ckpt
     else:
         src = pretrain_ckpt or (out_dir / "crystal_65m_pretrain_final.pt")
@@ -843,13 +904,18 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
             src = out_dir / "latest_pretrain.pt"
         assert src.exists(), f"No pretrain checkpoint found at {src}!"
         st = torch.load(src, map_location=device, weights_only=False)
-        model.load_state_dict(st["model"] if "model" in st else st)
+        _unwrap_model(model).load_state_dict(st["model"] if "model" in st else st)
         if "jepa" in st:
             jepa.load_state_dict(st["jepa"])
         print(f"[SFT Init] Loaded pretrain weights from {src}", flush=True)
 
+    if args.compile and hasattr(torch, "compile"):
+        print("  [torch.compile] Compiling CrystalPotatoLM for SFT...", flush=True)
+        model = torch.compile(model)
+
+    raw_model = _unwrap_model(model)
     print(f"\n{'='*92}", flush=True)
-    print(f"STAGE SFT | Phase-Shifted Bilingual Crystal Chat (60% ZH / 40% EN) | ZERO extra decoder", flush=True)
+    print(f"STAGE SFT | Phase-Shifted Bilingual Crystal Chat (60% ZH / 40% EN) | ZERO extra decoder | grad_ckpt={cfg['grad_checkpoint']} | compile={args.compile}", flush=True)
     print(f"  steps={start_step}->{args.sft_steps} | bs={args.batch_size} ga={args.grad_accum} L={seq_len}", flush=True)
     print(f"{'='*92}", flush=True)
 
@@ -857,7 +923,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
     t0 = time.perf_counter()
     sum_ce, sum_jp, sum_n = 0.0, 0.0, 0
     metrics_path = out_dir / "metrics_sft.jsonl"
-    model.barrier_scale = 1.0
+    raw_model.barrier_scale = 1.0
 
     for step in range(start_step + 1, args.sft_steps + 1):
         model.train()
@@ -869,7 +935,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
             xb, asst_m = sample_sft_batch(zh_tr, en_tr, args.batch_size, seq_len, C, 0.60, rng, device)
             pb, mask, w_mat = sample_sft_probes(xb, asst_m, block_size=C, full_vac_prob=0.25)
             with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=device.type == "cuda"):
-                out = model.forward_crystal(xb, pb, steps=4, return_clean_psi=True)
+                out = model(xb, pb, steps=4, return_clean_psi=True)
                 ce_tok = F.cross_entropy(out["logits"].reshape(-1, 256), xb.reshape(-1), reduction="none").view_as(xb)
                 m_f = mask.float()
                 loss_ce = (ce_tok * w_mat * m_f).sum() / (w_mat * m_f).sum().clamp(min=1.0)
@@ -893,7 +959,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
             bps = b_done / dt
             avg_ce, avg_jp = sum_ce / max(1, sum_n), sum_jp / max(1, sum_n)
             sum_ce, sum_jp, sum_n = 0.0, 0.0, 0
-            vs = eval_sft_val(model, zh_va, en_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=8)
+            vs = eval_sft_val(raw_model, zh_va, en_va, seq_len, device, batch_size=max(2, min(8, args.batch_size)), n_batches=8)
             print(
                 f"  [SFT {step:5d}/{args.sft_steps}] ce={avg_ce:.4f} jepa={avg_jp:.4f} | "
                 f"val_sft={vs['sft_bpb']:.3f} BPB ({vs['sft_acc']*100:.1f}%) | {bps:,.0f} B/s | {dt/3600:.2f}h",
@@ -901,12 +967,12 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
             )
             with open(metrics_path, "a", encoding="utf-8") as mf:
                 mf.write(json.dumps({"step": step, "ce": avg_ce, "jepa": avg_jp, **vs, "bytes_per_sec": bps, "hours": dt / 3600.0}) + "\n")
-            preview_bilingual_samples(model, mode="sft")
+            preview_bilingual_samples(raw_model, mode="sft")
 
         if step % args.save_every == 0 or step == args.sft_steps:
             atomic_torch_save({
                 "step": step,
-                "model": model.state_dict(),
+                "model": raw_model.state_dict(),
                 "jepa": jepa.state_dict(),
                 "opt": opt.state_dict(),
                 "sched": sched.state_dict(),
@@ -914,7 +980,7 @@ def run_sft(args: argparse.Namespace, pretrain_ckpt: Optional[Path] = None) -> P
             }, latest_ckpt)
             print(f"  [Saved SFT] {latest_ckpt} (step {step})", flush=True)
 
-    atomic_torch_save({"model": model.state_dict(), "cfg": cfg}, final_ckpt)
+    atomic_torch_save({"model": raw_model.state_dict(), "cfg": cfg}, final_ckpt)
     print(f"[SFT DONE] Pure Crystal-Potato 65M Chat weights -> {final_ckpt}", flush=True)
     return final_ckpt
 
@@ -1018,6 +1084,8 @@ def main() -> None:
     parser.add_argument("--lambda-jepa", type=float, default=0.20)
     parser.add_argument("--eval-every", type=int, default=500)
     parser.add_argument("--save-every", type=int, default=500)
+    parser.add_argument("--no-grad-checkpoint", action="store_true")
+    parser.add_argument("--compile", action="store_true")
     parser.add_argument("--auto-resume", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--smoke-test", action="store_true")
